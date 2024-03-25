@@ -117,6 +117,26 @@ ls backups/VERSION/WORLD_NAME
 # --- check that your new backup has been copied to the host and the file size looks good 
 ```
 
+#### Migrating a singleplayer world into multiplayer 
+
+1. find your singleplayer world data in ~/.minecraft/saves
+2. make sure there are no spaces in the folder name containing your world data
+3. run envmanager to add the world to the multiplayer world list 
+```
+./envmanager add -w softie-balls -v 1.20.4 -m creative -p minikube 
+```
+4. run deploy to use the world data in a multiplayer deployment 
+```
+./deploy up -b ~/.minecraft/saves/a
+```
+5. restart the proxy 
+6. if the pod crashes, clear out the session.lock file 
+```
+$ minikube ssh
+> cd minecraft/java/volumes-softie-balls-1.20.4/world
+> sudo rm session.lock
+```
+
 ### Monitor 
 
 ```
@@ -343,6 +363,36 @@ And so the old adage goes, "you're not backed up until you restore". (I think it
 Since the server itself can run in so many ways, we should cover backup creation, 
 collection, and restoration as succinctly as possible.
 
+#### A word on server.properties
+
+Ultimately, whatever lives in `server.properties` is what drives world startup. The values
+that actually land here are sourced in multiple ways.
+
+In `deploy.sh`, a `ConfigMap` is created directly from `.env`, and is then absorbed directly 
+into the running container as `envFrom`. Immediately after the 
+ConfigMap is created, however, specific values are modified as defined in `deploy.sh`'s PATCH_ENVIRONMENT` 
+(VERSION, WORLD_NAME, GAMEMODE, and MOTD as of this writing). These values are sourced 
+directly from `envmanager`'s `.jenv` file, freely modifiable by the user. Then, on the running container,
+`start.sh` runs `server.jar` which creates a base `server.properties` and then calls `fix_properties`, which 
+replaces specific values directly in the file based on the `ENTRIES` array defined in `start.sh`. 
+
+```
+Dockerfile (image build)
+  server.jar -> server.properties
+
+deploy.sh  
+  .env -> ConfigMap
+  ConfigMap <- .jenv values
+  Deployment/Container <- ConfigMap
+    ENV (default server.properties + .env + .jenv)
+    
+start.sh
+  fix_properties
+    server.properties <- ENV
+```
+
+Early writing:
+```
 For simplicity, let's assume we're always at least running in a container. And 
 environment will be fed to the container on start for server.properties, so we don't 
 need to rebuild the image to switch between creative and survival and things like 
@@ -357,6 +407,7 @@ parameters.
 For a deployment container, the file can be volumed in from a file-format ConfigMap.
 In this case, we will need to recreate the ConfigMap and restart the pod to affect 
 server parameter changes.
+```
 
 So, back to backups. The container is the same everywhere, and backups will go to 
 a single backups folder regardless of context. But since the pod gets its storage 

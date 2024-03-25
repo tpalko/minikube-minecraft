@@ -1,8 +1,5 @@
 #!/bin/bash 
 
-. common 
-. .env 
-
 function usage() {
   printf "Usage:\n\n"
   printf "\t$0 ACTION -v VERSION\n\n"
@@ -23,13 +20,29 @@ esac
 
 VERSION=
 
-while [[ $# -gt 0 ]]; do 
-  case $1 in 
-    -v)     VERSION=$2
-            shift; shift 
-            ;;
-  esac 
+. common 
+. .env 
+
+for VER_WOR_N in $(seq 0 $(( ${#VERSION_ARRAY[@]} - 1 ))); do 
+  echo "$(( ${VER_WOR_N} + 1 )): ${VERSION_ARRAY[VER_WOR_N]}"
 done 
+
+echo -n "? [$(( ${VER_WOR_N} + 1 ))] "
+
+read VER_WOR_N
+
+SEL_VER_WOR=${VERSION_ARRAY[$(( ${VER_WOR_N} - 1 ))]}
+
+export VERSION=${SEL_VER_WOR%%\,*}
+export WORLD_NAME=${SEL_VER_WOR##*\,}
+
+# while [[ $# -gt 0 ]]; do 
+#   case $1 in 
+#     -v)     VERSION=$2
+#             shift; shift 
+#             ;;
+#   esac 
+# done 
 
 if [[ -z "${VERSION}" ]]; then 
   usage 
@@ -39,12 +52,14 @@ fi
 TARGET_PLATFORM=$(version_parameter target_platform)
 
 case ${TARGET_PLATFORM} in 
-  minikube)   MATCH="k8s_${IMAGE}_${IMAGE}-${VERSION}-[a-f0-9]{9,10}-[a-z0-9]{5}_"
+  minikube)   MATCH="k8s_${IMAGE}_${IMAGE}-${VERSION}-${WORLD_NAME}-[a-f0-9]{8,10}-[a-z0-9]{5}_"
               . ../scripts/minikube-env.sh
               ;;
-  docker)     MATCH="${IMAGE}-${VERSION}"
+  docker)     MATCH="${IMAGE}-${VERSION}-${WORLD_NAME}"
               ;;
 esac 
+
+echo "TARGET_PLATFORM=${TARGET_PLATFORM}, MATCH=${MATCH}"
 
 CONTAINER=$(docker ps --filter="name=${MATCH}" --filter="status=running" -q)
 

@@ -20,9 +20,6 @@
 
 set -e 
  
-. common 
-. .env 
-
 export TYPE 
 export VOLUME_BASE 
 export WORLD_BASE
@@ -77,13 +74,14 @@ done
 #   validation
 #
 
-if [[ -n "${SPEC_BACKUP_FILE}" && -z "${SPEC_WORLD_NAME}" ]]; then 
-  echo "If a backup file is provided, a world name must be specified - the world has a name, we're not going to guess what it is or root around the data looking for it."
-  echo "This should be a distinct name or this world's true name, so subsequent backups of this world do not conflate with backups of another world"
-  echo "CAUTION: if specifying a backup in the middle of a world's history, subsequent backups of it after deployment will create a historical branch"
-  echo "In which case it would make sense to provide an appropriate alternative name, e.g. myworld-alternate-from-<timestamp>"
-  exit 1
-fi 
+# if [[ -n "${SPEC_BACKUP_FILE}" && (-z "${SPEC_WORLD_NAME}" || -z "${SPEC_VERSION}") ]]; then 
+#   echo "If a backup file is provided, both a world name and version must be specified - the world referenced by the backup file has a name, we're not going to guess what it is or root around the data looking for it."
+#   echo "The world name provided here will henceforth be the name associated with the deployment of the backup file,"
+#   echo "and so, this should be a distinct name or this world's true name, so subsequent backups of this world do not conflate with backups of another world"
+#   echo "CAUTION: if specifying a backup in the middle of a world's history, subsequent backups of it after deployment will create a historical branch"
+#   echo "In which case it would make sense to provide an appropriate alternative name, e.g. myworld-alternate-from-<timestamp>"
+#   exit 1
+# fi 
 
 if [[ -n "${SPEC_BACKUP_FILE}" ]]; then 
   echo "${SPEC_BACKUP_FILE} you say..?"
@@ -97,11 +95,11 @@ if [[ -n "${SPEC_BACKUP_FILE}" ]]; then
   fi 
 fi 
 
-if [[ -n "${SPEC_WORLD_NAME}" && -z "${SPEC_VERSION}" ]]; then 
-  echo "World name was provided, so will not deploy for all versions."
-  echo "Please pick one."
-  exit 1
-fi 
+# if [[ -n "${SPEC_WORLD_NAME}" && -z "${SPEC_VERSION}" ]]; then 
+#   echo "World name was provided, so will not deploy for all versions."
+#   echo "Please pick one."
+#   exit 1
+# fi 
 
 if [[ -n "${SPEC_VERSION}" ]]; then 
   echo "Specified version ${SPEC_VERSION}"
@@ -114,11 +112,16 @@ function _create_load_folder() {
   mkdir -p ${WORK_FOLDER} 2>&1 > /dev/null && echo ${WORK_FOLDER}
 }
 
+function clear_world_data() {
+  echo "Okay, we're destroying ${VERSIONED_WORLD_PATH}.."
+  DESTROY_CMD="sudo rm -rf ${VERSIONED_WORLD_PATH}/*"
+  target_platform_cmd "${DESTROY_CMD}"
+  echo "Destroyed!"
+}
+
 function load() {
 
   local BACKUP_FILE=$1
-
-  VERSIONED_WORLD_PATH=${VERSIONED_VOLUME_BASE}/world
 
   echo "Loading into minikube.."
   WORLD_FILES_CMD="find ${VERSIONED_WORLD_PATH} -type f"
@@ -129,10 +132,7 @@ function load() {
     echo -n "Do you want to destroy it permanently? y/N "
     read DESTROY
     if [[ "${DESTROY}" = "y" ]]; then
-      echo "Okay, we're destroying ${VERSIONED_WORLD_PATH}.."
-      DESTROY_CMD="sudo rm -rf ${VERSIONED_WORLD_PATH}/*"
-      target_platform_cmd "${DESTROY_CMD}"
-      echo "Destroyed!"
+      clear_world_data
     else 
       echo "Leaving existing world data alone.."
       return 
@@ -202,21 +202,16 @@ function load() {
   target_platform_cmd "sudo chown -R ${CONTAINER_USER_ID}:${CONTAINER_GROUP_ID} ${VERSIONED_WORLD_PATH}"
   echo "${BACKUP_FILE} is loaded into (${TARGET_PLATFORM}) ${VERSIONED_WORLD_PATH}"
 
-  ./envmanager update -v ${VERSION} -w "${WORLD_NAME}"
-}
-
-function clear_crontab_backup() {
-
-  echo "Removing crontab: ${CRONTAB_TITLE}"
-  # crontab -l | awk "/^# ${CRONTAB_TITLE}$/{c=2;next} !(c&&c--)" | crontab -  
-  crontab -l | sed "/# ${CRONTAB_TITLE}/,+1d" | crontab -
+  # -- this use case was removed when the process was refactored to use version-worldname combination key
+  # -- to change a world name, use envmanager separately, prior to deploy
+  # ./envmanager update -v ${VERSION} -w "${WORLD_NAME}"
 }
 
 function get_crontab_cmd() {
   [[ -z "${VERSION}" || -z "${WORLD_NAME}" || -z "${BACKUP_CP_CMD}" || ! -f ${PWD}/cron ]] \
     && echo "Crontab command cannot be generated (VERSION=${VERSION} WORLD_NAME=${WORLD_NAME} BACKUP_CP_CMD=${BACKUP_CP_CMD} or ${PWD}/cron DNE)" \
     && return 1
-  echo "VERSION=${VERSION} WORLD_NAME=\"${WORLD_NAME}\" BACKUP_CP_CMD=\"${BACKUP_CP_CMD}\" ${PWD}/cron"
+  echo "VERSION=${VERSION} WORLD_NAME=\"${WORLD_NAME}\" BACKUP_CP_CMD=\"${BACKUP_CP_CMD}\" CRONTAB_TITLE=\"${CRONTAB_TITLE}\" REMOVE_SELF=\"${CLEAR_CRONTAB}\" ${PWD}/cron"
 }
 
 function add_crontab_backup() {
@@ -265,7 +260,8 @@ function up() {
   done 
 
   PATH_TO_LEVELNAME_FILE="${VERSIONED_VOLUME_BASE}/world/${LEVELNAME_FILE}"
-  
+  export VERSIONED_WORLD_PATH=${VERSIONED_VOLUME_BASE}/world
+
   if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
 
     #############################
@@ -289,7 +285,7 @@ function up() {
 
     # PATH_TO_LEVELNAME_FILE="minecraft/${TYPE}/volumes-${VERSION}/world/${LEVELNAME_FILE}"
 
-    WORLD_DATA_PRESENT=$(minikube ssh "[[ \$(find ${VERSIONED_VOLUME_BASE}/world/level.dat 2>/dev/null) ]] && echo -n \"yes\" || echo -n \"no\"")
+    WORLD_DATA_PRESENT=$(minikube ssh "[[ \$(find ${VERSIONED_WORLD_PATH}/level.dat 2>/dev/null) ]] && echo -n \"yes\" || echo -n \"no\"")
     # FOUND_WORLD=$(minikube ssh "cat ${PATH_TO_LEVELNAME_FILE} 2>/dev/null" 2>/dev/null || echo "")
     
   elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
@@ -304,20 +300,26 @@ function up() {
     #   mkdir -vp ${VERSIONED_VOLUME_BASE}/${VOLUME}
     # done 
 
-    # PATH_TO_LEVELNAME_FILE="${VERSIONED_VOLUME_BASE}/world/${LEVELNAME_FILE}"
+    # PATH_TO_LEVELNAME_FILE="${VERSIONED_WORLD_PATH}/${LEVELNAME_FILE}"
 
-    WORLD_DATA_PRESENT=$([[ $(find ${VERSIONED_VOLUME_BASE}/world/level.dat 2>/dev/null) ]] && echo -n "yes" || echo -n "no")
+    WORLD_DATA_PRESENT=$([[ $(find ${VERSIONED_WORLD_PATH}/level.dat 2>/dev/null) ]] && echo -n "yes" || echo -n "no")
     # FOUND_WORLD=$(cat ${PATH_TO_LEVELNAME_FILE} 2>/dev/null || echo "")
 
   fi 
 
   FOUND_WORLD=$(target_platform_cmd "cat ${PATH_TO_LEVELNAME_FILE} 2>/dev/null" 2>/dev/null || echo "")
 
+  # -- either specific world data or no data at all needs to be in place
+  # -- if we have provided a backup file or folder, it needs to be that
+  # -- if we have provided a world name, the existing world needs to match or we need to find an existing backup
+  
   # -- if world data and found world matches WORLD_NAME, leave it be
   # -- this would be a simple server restart / redeployment 
+  
   # -- if no world data or found world doesn't match WORLD_NAME, find a backup for WORLD_NAME
   # -- we can look in ${PWD}/backups/${VERSION}/${WORLD_NAME}
   # -- this would be a minikube restart, or deploying a different world in place of an existing deployment 
+  
   # -- if a backup is needed and not found, let it be blank
   # -- this would be deploying a new world name
   
@@ -332,9 +334,11 @@ function up() {
     else 
       echo "Searching for a recent backup of ${WORLD_NAME} in backups/${VERSION}/${WORLD_NAME}"
       BACKUP_TO_LOAD=$(find "${PWD}/backups/${VERSION}/${WORLD_NAME}" -name "*.tar.gz" -type f 2>/dev/null | sort -n -r | head -n 1)
-    fi 
+    fi
+    
     if [[ -z "${BACKUP_TO_LOAD}" ]]; then 
       echo "A backup could not be found (VERSION=${VERSION}, WORLD_NAME=${WORLD_NAME})"
+      clear_world_data
     else
       echo "Loading backup ${BACKUP_TO_LOAD}"
       load "${BACKUP_TO_LOAD}"
@@ -374,22 +378,22 @@ function up() {
 
   if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
 
-    echo "Deleting and re-creating ${IMAGE}-${VERSION} configmap from .env.."
-    (kubectl get configmap ${IMAGE}-${VERSION} >/dev/null 2>&1 && kubectl delete configmap ${IMAGE}-${VERSION} || true) \
-      && kubectl create configmap --from-env-file=.env ${IMAGE}-${VERSION}
+    echo "Deleting and re-creating ${DEPLOYMENT_NAME_BASE} configmap from .env.."
+    (kubectl get configmap ${DEPLOYMENT_NAME_BASE} >/dev/null 2>&1 && kubectl delete configmap ${DEPLOYMENT_NAME_BASE} || true) \
+      && kubectl create configmap --from-env-file=.env ${DEPLOYMENT_NAME_BASE}
     
     if [[ "${VERSION}" = "1.16.5" ]]; then 
-      kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"JAVA_CONF\": \"-Dlog4j2.configurationFile=patch/log4j2112116.xml\"}}"
+      kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"JAVA_CONF\": \"-Dlog4j2.configurationFile=patch/log4j2112116.xml\"}}"
     fi 
 
     for PATCH_ENV in ${PATCH_ENVIRONMENT[@]}; do 
-      kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"${PATCH_ENV}\": \"${!PATCH_ENV}\"}}"
+      kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"${PATCH_ENV}\": \"${!PATCH_ENV}\"}}"
     done 
 
-    # kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"VERSION\": \"${VERSION}\"}}"
-    # kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"WORLD_NAME\": \"${WORLD_NAME}\"}}"
-    # kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"GAMEMODE\": \"${GAMEMODE}\"}}"
-    # kubectl patch configmap ${IMAGE}-${VERSION} --patch "{\"data\": {\"MOTD\": \"${MOTD}\"}}"
+    # kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"VERSION\": \"${VERSION}\"}}"
+    # kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"WORLD_NAME\": \"${WORLD_NAME}\"}}"
+    # kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"GAMEMODE\": \"${GAMEMODE}\"}}"
+    # kubectl patch configmap ${DEPLOYMENT_NAME_BASE} --patch "{\"data\": {\"MOTD\": \"${MOTD}\"}}"
   
   elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
 
@@ -405,16 +409,16 @@ function up() {
 
   if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
     
-    echo "Creating ${IMAGE}-${VERSION} deployment, and services.."
+    echo "Creating ${DEPLOYMENT_NAME_BASE} deployment, and services.."
     YAML=$(cat templates/minecraft.yaml | envsubst)
     if [[ ${SHOW_TEMPLATES} -eq 1 ]]; then 
       echo "${YAML}"
     fi 
     echo "${YAML}" | kubectl apply -f -
     
-    kubectl rollout restart deployment ${IMAGE}-${VERSION}
+    kubectl rollout restart deployment ${DEPLOYMENT_NAME_BASE}
     
-    SERVICE_NAME="${IMAGE}-service-${VERSION_HYPHEN}"
+    SERVICE_NAME="${IMAGE}-service-${VERSION_HYPHEN}-${WORLD_NAME}"
 
     DEPLOY_SERVICES=$(minikube service list | grep ${SERVICE_NAME} -A 1 | grep -v mcrcon)
 
@@ -482,10 +486,11 @@ function down() {
   # 
 
   clear_crontab_backup
-
-
   
-  echo "WARNING - COMMENTED / Copying the last of the backups:"
+  export CLEAR_CRONTAB=1
+  add_crontab_backup
+  
+  echo "WARNING - COMMENTED due to this command copies the whole damn folder from the volume / Copying the last of the backups:"
   echo "${BACKUP_CP_CMD} --> ${PWD}/backups/${VERSION}"
 
   # ${BACKUP_CP_CMD} ${PWD}/backups/${VERSION}/ || echo "Last backup copy failed"
@@ -497,62 +502,84 @@ function list() {
   docker-compose ps 
 }
 
-for VERSION in ${VERSION_ARRAY[@]}; do 
-  
-  export VERSION 
+. common 
+. .env 
 
-  if [[ -n "${SPEC_VERSION}" && "${VERSION}" != "${SPEC_VERSION}" ]]; then 
-    continue 
-  fi 
-
-  export WORLD_NAME="$(version_parameter world_name)"
-  export GAMEMODE=$(version_parameter gamemode)
-  export TARGET_PLATFORM=$(version_parameter target_platform)
-  export CRONTAB_TITLE="${IMAGE}-${VERSION} ${TARGET_PLATFORM} world volume backup"
-  
-
-  # export WORLD_NAME=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .world_name")
-  # export GAMEMODE=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .gamemode")
-  # export TARGET_PLATFORM=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .target_platform")
-
-  export ORIGINAL_WORLD_NAME=${WORLD_NAME}
-
-  if [[ -n "${SPEC_WORLD_NAME}" && "${SPEC_WORLD_NAME}" != "${WORLD_NAME}" ]]; then 
-    echo "Provided world name \"${SPEC_WORLD_NAME}\" is different than world name in config \"${WORLD_NAME}\""
-    echo "Config will be updated to ${SPEC_WORLD_NAME} when the world data is put in place"
-    # -- the configured environment in .jenv should be changed atomically with world data changing on disk
-    # -- so we only collect the name here, and we'll set it later 
-    WORLD_NAME="${SPEC_WORLD_NAME}"
-  fi   
-
-  if [[ -z "${WORLD_NAME}" ]]; then 
-    echo "WORLD_NAME cannot be empty, but it is"
-    echo "Check .jenv"
-    exit 1
-  fi 
-
-  echo "Using world name: ${WORLD_NAME}"
-  
-  export MOTD="${WORLD_NAME}-${VERSION}"
-  # -- change dots to hyphens for k8s standard domain naming, apparently only a problem for Service 
-  export VERSION_HYPHEN=${VERSION//./-}
-  
-  if [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
-    VOLUME_BASE=${PWD}/live/volumes    
-  fi 
-
-  export VERSIONED_VOLUME_BASE=${VOLUME_BASE}-${VERSION}
-
-  if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
-    export BACKUP_CP_CMD="docker cp minikube:${VERSIONED_VOLUME_BASE}/backups/${WORLD_NAME}"
-  elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
-    export BACKUP_CP_CMD="cp -anv \"${VERSIONED_VOLUME_BASE}/backups/${WORLD_NAME}\""
-  fi
-
-  if [[ "${ACTION}" = "up" ]]; then 
-    up
-  elif [[ "${ACTION}" = "down" ]]; then 
-    down || (echo "Deploy teardown failed ${ERRORMSG}")
-  fi 
-
+for VER_WOR_N in $(seq 0 $(( ${#VERSION_ARRAY[@]} - 1 ))); do 
+  echo "$(( ${VER_WOR_N} + 1 )): ${VERSION_ARRAY[VER_WOR_N]}"
 done 
+
+echo -n "? [$(( ${VER_WOR_N} + 1 ))] "
+
+read VER_WOR_N
+
+SEL_VER_WOR=${VERSION_ARRAY[$(( ${VER_WOR_N} - 1 ))]}
+
+export VERSION=${SEL_VER_WOR%%\,*}
+export WORLD_NAME=${SEL_VER_WOR##*\,}
+
+# -- 11/6/23: 
+# -- whatever SPEC parameters are passed are used to match on the available worlds 
+# -- deploy no longer makes changes/updates to .jenv
+# -- the worlds that match are acted on
+# for VERSION in ${VERSION_ARRAY[@]}; do 
+  
+#   export VERSION=${VERSION_WORLD%%\,*}
+#   export WORLD_NAME=${VERSION_WORLD##*\,}
+
+# if [[ (-n "${SPEC_VERSION}" && "${VERSION}" != "${SPEC_VERSION}") \
+#   || (-n "${SPEC_WORLD_NAME}" && "${WORLD_NAME}" != "${SPEC_WORLD_NAME}") ]]; then 
+  
+#   continue 
+# fi 
+
+export DEPLOYMENT_NAME_BASE=${IMAGE}-${VERSION}-${WORLD_NAME}
+
+export GAMEMODE=$(version_parameter gamemode)
+export TARGET_PLATFORM=$(version_parameter target_platform)
+export CRONTAB_TITLE="${DEPLOYMENT_NAME_BASE} ${TARGET_PLATFORM} world volume backup"
+export CLEAR_CRONTAB=0
+
+# export WORLD_NAME=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .world_name")
+# export GAMEMODE=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .gamemode")
+# export TARGET_PLATFORM=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .target_platform")
+
+export ORIGINAL_WORLD_NAME=${WORLD_NAME}
+
+# if [[ -n "${SPEC_WORLD_NAME}" && "${SPEC_WORLD_NAME}" != "${WORLD_NAME}" ]]; then 
+#   echo "Provided world name \"${SPEC_WORLD_NAME}\" is different than world name in config \"${WORLD_NAME}\""
+#   echo "Config will be updated to ${SPEC_WORLD_NAME} when the world data is put in place"
+#   WORLD_NAME="${SPEC_WORLD_NAME}"
+# fi   
+
+# if [[ -z "${WORLD_NAME}" ]]; then 
+#   echo "WORLD_NAME cannot be empty, but it is"
+#   echo "Check .jenv"
+#   exit 1
+# fi 
+
+echo "Using world name: ${WORLD_NAME}"
+
+export MOTD="${WORLD_NAME}-${VERSION}"
+# -- change dots to hyphens for k8s standard domain naming, apparently only a problem for Service 
+export VERSION_HYPHEN=${VERSION//./-}
+
+if [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
+  VOLUME_BASE=${PWD}/live/volumes    
+fi 
+
+export VERSIONED_VOLUME_BASE=${VOLUME_BASE}-${WORLD_NAME}-${VERSION}
+
+if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
+  export BACKUP_CP_CMD="docker cp minikube:${VERSIONED_VOLUME_BASE}/backups/${WORLD_NAME}"
+elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
+  export BACKUP_CP_CMD="cp -anv \"${VERSIONED_VOLUME_BASE}/backups/${WORLD_NAME}\""
+fi
+
+if [[ "${ACTION}" = "up" ]]; then 
+  up
+elif [[ "${ACTION}" = "down" ]]; then 
+  down || (echo "Deploy teardown failed ${ERRORMSG}")
+fi 
+
+# done 

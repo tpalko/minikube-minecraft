@@ -1,10 +1,10 @@
 #!/bin/bash 
 
-. /opt/minecraft/scripts/backup.sh
+. ./scripts/backup.sh
 
 schedule_backup
 
-cd ${HOME}/server
+(sleep 60 && make_operators) &
 
 export ENTRIES=(
   rcon.port=25575
@@ -14,6 +14,7 @@ export ENTRIES=(
   allow-cheats=${ALLOW_CHEATS}
   allow-flight=${ALLOW_FLIGHT}
   gamemode=${GAMEMODE}
+  difficulty=${DIFFICULTY}
   motd=${MOTD}
   keep-inventory=${KEEP_INVENTORY}
   level-name=${WORLD_NAME}
@@ -22,9 +23,9 @@ export ENTRIES=(
   enforce-secure-profile=${ENFORCE_SECURE_PROFILE}
 )
 
-fix_properties
+cd ${HOME}/server
 
-(sleep 60 && rcon "op ${USERNAME}") &
+fix_properties
 
 echo "Where is log4j2*.xml?"
 find . -name "log4j2*.xml"

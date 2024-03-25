@@ -52,6 +52,55 @@ function copy_backups() {
 
 }
 
+function stage_offsite_backups() {
+    
+    echo "*****************************"
+    echo "*"
+    echo "* Staging offsite backups"
+    echo "*"
+
+    OFFSITE_TARGET_BASE="offsite_backups"
+
+    if [[ ! -d ${OFFSITE_TARGET_BASE} ]]; then 
+        mkdir -p ${OFFSITE_TARGET_BASE} 
+    fi 
+
+    for VER in backups/*; do 
+        if [[ ! -d "${VER}" ]]; then 
+            continue
+        fi
+        
+        VER_BASE=$(basename "${VER}")
+        
+        for WORLD in backups/${VER_BASE}/*; do 
+        
+            if [[ -d "${WORLD}" ]]; then 
+                # echo "${WORLD} is a folder"
+                WORLD_BASE=$(basename "${WORLD}")
+                echo "Will choose backup files from ${VER_BASE}/${WORLD_BASE}/*"
+                OFFSITE_TARGET="${OFFSITE_TARGET_BASE}/${VER_BASE}/${WORLD_BASE}"
+                mkdir -p "${OFFSITE_TARGET}"
+                while read FILE_TO_COPY; do 
+                    FILE_TO_COPY_BASE=$(basename "${FILE_TO_COPY}")
+                    if [[ ! -f "${OFFSITE_TARGET}/${FILE_TO_COPY_BASE}" ]]; then 
+                        xargs cp -av "${FILE_TO_COPY}" "${OFFSITE_TARGET}"
+                    else 
+                        echo "${FILE_TO_COPY} is already at the target ${OFFSITE_TARGET}"
+                    fi 
+                done < <(find "backups/${VER_BASE}/${WORLD_BASE}" -type f | sort -n | tail -n 3)                 
+                OFFSITE_COUNT=$(find "${OFFSITE_TARGET}" -type f | wc -l)
+                if [[ ${OFFSITE_COUNT} -gt 5 ]]; then 
+                    find "${OFFSITE_TARGET}" -type f | sort -n | head -n $(( ${OFFSITE_COUNT} - 5 )) | xargs rm -fv
+                fi 
+            else 
+                echo "${WORLD} is a file"
+                echo "Will choose ${VER_BASE}/*"
+            fi             
+            
+        done
+    done
+}
+
 function unlock_crontab() {
     echo "Removing ${CRONTAB_LOCK_FILE}"
     rm -vf touch ${CRONTAB_LOCK_FILE}
@@ -76,9 +125,9 @@ pushd ${CURR_FOLDER}
 . common 
 . .env 
 
-MINIKUBE_VOLUMES_FOLDER=${VOLUME_BASE}-${VERSION}
+MINIKUBE_VOLUMES_FOLDER=${VOLUME_BASE}-${WORLD_NAME}-${VERSION}
 MINIKUBE_LOG_FOLDER=${MINIKUBE_VOLUMES_FOLDER}/log
-HOST_LOG_FOLDER=log/${VERSION}
+HOST_LOG_FOLDER=log/${VERSION}/${WORLD_NAME}
 LOG_FILE=${HOST_LOG_FOLDER}/crontab.log
 CRONTAB_LOCK_FILE=${HOST_LOG_FOLDER}/crontab.lock
 
@@ -105,17 +154,19 @@ crontab_log "|||"
 ATTEMPT_COUNT=0
 
 (
-    [[ ! $(crontab_locked) ]] \
+    ! $(crontab_locked) \
         && (
             lock_crontab \
             && echo "We just locked crontab, going to work now" \
             && while [[ ${ATTEMPT_COUNT} -lt 5 ]]; do 
-                [[ ! $(backup_locked) ]] \
+                ! $(backup_locked) \
                     && (
                         echo "Backup isn't running, copying now" \
                             && copy_backups \
                             && echo "Copy succeeded" \
-                        || echo "Copy failed"                        
+                            && ([[ ${REMOVE_SELF} -eq 1 ]] && echo "removing self (REMOVE_SELF=${REMOVE_SELF})" && clear_crontab_backup || echo "not removing self (REMOVE_SELF=${REMOVE_SELF})") \
+                        || echo "Copy failed"        
+                        stage_offsite_backups || echo "Staging offsite backups failed"                
                     ) && break \
                     || (
                         echo "Backup is running, we sleep now (ATTEMPT_COUNT=${ATTEMPT_COUNT})" \

@@ -57,13 +57,26 @@ function compare_files() {
 }
 
 function expand_to_temp() {
-  BACKUPFILE="$1"  
-  WORK_FOLDER="$2"
+  
+  local BACKUPFILE="$1"  
+  local WORK_FOLDER="$2"
+  
   echo "Expanding ${BACKUPFILE} to ${WORK_FOLDER}"
   echo "Creating work folder ${WORK_FOLDER}"
   mkdir -vp ${WORK_FOLDER}
   echo "${BACKUPFILE}:"  
   tar --skip-old-files -xzvf ${BACKUPFILE} -C ${WORK_FOLDER} --strip-components 4
+}
+
+function expand_archive() {
+
+  local BACKUP_FILENAME="$1"
+  local BACKUP_WORK_FOLDER="$2"
+
+  expand_to_temp "${BACKUP_FILENAME}" "${BACKUP_WORK_FOLDER}" && return 0 \
+      || prune_log "Ooops! What happened?" && cleanup_temp "${BACKUP_WORK_FOLDER}" && return 1
+      
+  # && mv -nv "${FIRST}" ${BACKUPS_WORLD_FOLDER}/broken
 }
 
 function cleanup_temp() {
@@ -170,57 +183,75 @@ function prune_duplicates() {
     FIRST_WORK_FOLDER=$(work_folder_for_archive "${FIRST}")
     SECOND_WORK_FOLDER=$(work_folder_for_archive "${SECOND}")
 
-    expand_to_temp "${FIRST}" "${FIRST_WORK_FOLDER}" \
-      || (prune_log "Ooops! What happened?" && cleanup_temp "${FIRST_WORK_FOLDER}" && mv -nv "${FIRST}" ${BACKUPS_WORLD_FOLDER}/broken && continue)
+    # expand_to_temp "${FIRST}" "${FIRST_WORK_FOLDER}" \
+    #   || (prune_log "Ooops! What happened?" && cleanup_temp "${FIRST_WORK_FOLDER}" && mv -nv "${FIRST}" ${BACKUPS_WORLD_FOLDER}/broken)
 
-    expand_to_temp "${SECOND}" "${SECOND_WORK_FOLDER}" \
-      || (prune_log "Ooops! What happened?" && cleanup_temp "${FIRST_WORK_FOLDER}" && cleanup_temp "${SECOND_WORK_FOLDER}" && mv -nv "${SECOND}" ${BACKUPS_WORLD_FOLDER}/broken && continue)
+    # expand_to_temp "${SECOND}" "${SECOND_WORK_FOLDER}" \
+    #   || (prune_log "Ooops! What happened?" && cleanup_temp "${FIRST_WORK_FOLDER}" && cleanup_temp "${SECOND_WORK_FOLDER}" && mv -nv "${SECOND}" ${BACKUPS_WORLD_FOLDER}/broken && continue)
     
-    PLAYERDATA_FOLDER_DIFF=$(diff -rwa "${FIRST_WORK_FOLDER}/playerdata" "${SECOND_WORK_FOLDER}/playerdata" 2>&1)
-    PLAYERDATA_FOLDER_DIFF_CODE=$?
-    STATS_FOLDER_DIFF=$(diff -rwa "${FIRST_WORK_FOLDER}/stats" "${SECOND_WORK_FOLDER}/stats" 2>&1)
-    STATS_FOLDER_DIFF_CODE=$?
+    second_return= 
 
-    if [[ ${PLAYERDATA_FOLDER_DIFF_CODE} -eq 0 && ${STATS_FOLDER_DIFF_CODE} -eq 0 ]]; then 
-    
-      prune_log "All playerdata and stats files are identical"
-      mv -nv ${SECOND} ${BACKUPS_WORLD_FOLDER}/pruned  
+    expand_archive "${FIRST}" "${FIRST_WORK_FOLDER}"
+    first_return=$?
 
-    else 
-
-      if [[ ${PLAYERDATA_FOLDER_DIFF_CODE} -lt 2 && ${STATS_FOLDER_DIFF_CODE} -lt 2 ]]; then 
-        prune_log "Some difference in playerdata or stats files"        
-      else 
-        prune_log "Errors occurred comparing playerdata (${PLAYERDATA_FOLDER_DIFF_CODE}) or stats (${STATS_FOLDER_DIFF_CODE}) files"
-      fi 
-
-      echo "playerdata:"
-      echo " v v v v v "
-      echo "${PLAYERDATA_FOLDER_DIFF}"
-      echo " ^ ^ ^ ^ ^ "
-      echo "stats:"
-      echo " v v v v v "
-      echo "${STATS_FOLDER_DIFF}"
-      echo " ^ ^ ^ ^ ^ "      
-
-      if [[ ${STATS_FOLDER_DIFF_CODE} -eq 1 ]]; then 
-        prune_log "Stats diff is 1, looking more closely.."
-        json_diff_stats_folder "${FIRST_WORK_FOLDER}" "${SECOND_WORK_FOLDER}"
-        json_diff_stats_folder "${SECOND_WORK_FOLDER}" "${FIRST_WORK_FOLDER}"
-      else 
-        prune_log "Stats diff is 0"
-      fi 
-
-      echo -n ${FIRST} > ${PRUNE_DIFF_CURSOR_FILE}
+    if [[ ${first_return} -eq 0 ]]; then 
+      expand_archive "${SECOND}" "${SECOND_WORK_FOLDER}"
+      second_return=$?
     fi 
 
-    # -- cleanup 
+    if [[ ! ${second_return} -eq 0 ]]; then 
 
-    prune_log "Cleaning up ${FIRST}"
-    cleanup_temp "${FIRST_WORK_FOLDER}"
+      cleanup_temp "${FIRST_WORK_FOLDER}"
+    
+    elif [[ ${first_return} -eq 0 && ${second_return} -eq 0 ]]; then 
 
-    prune_log "Cleaning up ${SECOND}"
-    cleanup_temp "${SECOND_WORK_FOLDER}"
+      PLAYERDATA_FOLDER_DIFF=$(diff -rwa "${FIRST_WORK_FOLDER}/playerdata" "${SECOND_WORK_FOLDER}/playerdata" 2>&1)
+      PLAYERDATA_FOLDER_DIFF_CODE=$?
+      STATS_FOLDER_DIFF=$(diff -rwa "${FIRST_WORK_FOLDER}/stats" "${SECOND_WORK_FOLDER}/stats" 2>&1)
+      STATS_FOLDER_DIFF_CODE=$?
+
+      if [[ ${PLAYERDATA_FOLDER_DIFF_CODE} -eq 0 && ${STATS_FOLDER_DIFF_CODE} -eq 0 ]]; then 
+      
+        prune_log "All playerdata and stats files are identical"
+        mv -nv ${SECOND} ${BACKUPS_WORLD_FOLDER}/pruned  
+
+      else 
+
+        if [[ ${PLAYERDATA_FOLDER_DIFF_CODE} -lt 2 && ${STATS_FOLDER_DIFF_CODE} -lt 2 ]]; then 
+          prune_log "Some difference in playerdata or stats files"        
+        else 
+          prune_log "Errors occurred comparing playerdata (${PLAYERDATA_FOLDER_DIFF_CODE}) or stats (${STATS_FOLDER_DIFF_CODE}) files"
+        fi 
+
+        echo "playerdata:"
+        echo " v v v v v "
+        echo "${PLAYERDATA_FOLDER_DIFF}"
+        echo " ^ ^ ^ ^ ^ "
+        echo "stats:"
+        echo " v v v v v "
+        echo "${STATS_FOLDER_DIFF}"
+        echo " ^ ^ ^ ^ ^ "      
+
+        if [[ ${STATS_FOLDER_DIFF_CODE} -eq 1 ]]; then 
+          prune_log "Stats diff is 1, looking more closely.."
+          json_diff_stats_folder "${FIRST_WORK_FOLDER}" "${SECOND_WORK_FOLDER}"
+          json_diff_stats_folder "${SECOND_WORK_FOLDER}" "${FIRST_WORK_FOLDER}"
+        else 
+          prune_log "Stats diff is 0"
+        fi 
+
+        echo -n ${FIRST} > ${PRUNE_DIFF_CURSOR_FILE}
+      fi 
+
+      # -- cleanup 
+
+      prune_log "Cleaning up first: ${FIRST} (anyway)"
+      cleanup_temp "${FIRST_WORK_FOLDER}"
+
+      prune_log "Cleaning up second: ${SECOND} (anyway)"
+      cleanup_temp "${SECOND_WORK_FOLDER}"
+      
+    fi 
 
   done
 }
@@ -251,7 +282,7 @@ function prune_expired() {
       break 
     fi 
     if [[ ${BACKUP_RETENTION_WINDOW} -ge 30 ]]; then 
-      prune_log "No backups for 30 days? We aren't deleting anything."
+      prune_log "${BACKUPS_IN_WINDOW} backups in ${BACKUP_RETENTION_WINDOW} days? We aren't deleting anything."
       break 
     fi 
     BACKUP_RETENTION_WINDOW=$(( ${BACKUP_RETENTION_WINDOW} + 1 ))
@@ -276,12 +307,12 @@ function prune_backups() {
   prune_duplicates
 
   prune_log "Cleaning out pruned folder.."
-  [[ ${DRY_RUN} = 0 ]] && echo "Actually deleting pruned.." && rm -vf ${BACKUPS_WORLD_FOLDER}/pruned/*
+  [[ ${DRY_RUN} = 0 || -z "${DRY_RUN}" ]] && echo "Actually deleting pruned.." && rm -vf ${BACKUPS_WORLD_FOLDER}/pruned/*
 
   prune_expired
   
   prune_log "Cleaning out expired folder.."
-  [[ ${DRY_RUN} = 0 ]] && echo "Actually deleting expired.." && rm -vf ${BACKUPS_WORLD_FOLDER}/expired/*
+  [[ ${DRY_RUN} = 0 || -z "${DRY_RUN}" ]] && echo "Actually deleting expired.." && rm -vf ${BACKUPS_WORLD_FOLDER}/expired/*
 
   popd 
   
@@ -357,6 +388,14 @@ function fix_properties() {
   cat server.properties
   echo ""
   echo "^ ^ ^ ^ ^ ^ ^ ^"
+}
+
+function make_operators() {
+  for USERNAME in ${USERNAMES//:/ }; do 
+    sleep 1 \
+      && echo "making ${USERNAME} an operator.." \
+      && rcon "op ${USERNAME}"
+  done
 }
 
 echo "rcon and backup sourced"

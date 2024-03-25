@@ -23,22 +23,24 @@ done
 . common
 . .env 
 
-for VERSION in ${VERSION_ARRAY[@]}; do 
+for VERSION_WORLD in ${VERSION_ARRAY[@]}; do 
+
+  VERSION=${VERSION_WORLD%%\,*}
+  WORLD_NAME=${VERSION_WORLD##*\,}
 
   if [[ -n "${SPECVERSION}" && "${VERSION}" != "${SPECVERSION}" ]]; then 
     continue 
   fi 
 
-  HASH=$(version_parameter hash)
-  TARGET_PLATFORM=$(version_parameter target_platform)
+  HASH=$(lookup_version_hash)
+  
+  echo "Building ${IMAGE}:${VERSION} from ${HASH} for ${BUILD_CONTEXT}"  
 
-  echo "Building ${IMAGE}:${VERSION} from ${HASH} into ${TARGET_PLATFORM}"  
-
-  if [[ "${TARGET_PLATFORM}" = "minikube" && "${BUILD_CONTEXT}" = "minikube" ]]; then 
-    echo "Entering minikube environment (TARGET_PLATFORM=${TARGET_PLATFORM})"
+  if [[ "${BUILD_CONTEXT}" = "minikube" ]]; then 
+    echo "Entering minikube environment (BUILD_CONTEXT=${BUILD_CONTEXT})"
     . ../scripts/minikube-env.sh
   else 
-    echo "Not entering minikube environment (TARGET_PLATFORM=${TARGET_PLATFORM})"
+    echo "Not entering minikube environment (BUILD_CONTEXT=${BUILD_CONTEXT})"
   fi 
 
   pushd ../
@@ -47,7 +49,7 @@ for VERSION in ${VERSION_ARRAY[@]}; do
 
   docker build $@ -t ${IMAGE}:${VERSION} --build-arg HASH=${HASH} . 
 
-  if [[ "${TARGET_PLATFORM}" = "minikube" && "${BUILD_CONTEXT}" = "minikube" ]]; then 
+  if [[ "${BUILD_CONTEXT}" = "minikube" ]]; then 
     . ../scripts/minikube-env-deactivate.sh
   fi 
   
