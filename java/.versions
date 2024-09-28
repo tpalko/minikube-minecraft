@@ -1,36 +1,54 @@
 {
     "versions": [
         {
+            "type": "mojang",
             "version": "1.16.5",
             "hash": "1b557e7b033b583cd9f66746b7a9ab1ec1673ced"
         },
         {
+            "type": "mojang",
             "version": "1.18.2",
             "hash": "c8f83c5655308435b3dcf03c06d9fe8740a77469"
         },
         {
+            "type": "mojang",
             "version": "1.19.3",
             "hash": "c9df48efed58511cdd0213c56b9013a7b5c9ac1f"
         },
         {
+            "type": "mojang",
             "version": "1.19.4",
             "hash": "8f3112a1049751cc472ec13e397eade5336ca7ae"
         },
         {
+            "type": "mojang",
             "version": "1.20-pre",
             "hash": "95ac4bf3d2f4ae57687493f5232d3f58334b85d2"
         },
         {
+            "type": "mojang",
             "version": "1.20",
             "hash": "15c777e2cfe0556eef19aab534b186c0c6f277e1"
         },
         {
+            "type": "forge",
+            "version": "1.20.1",
+            "versionset": "1.20.1-47.1.106"
+        },
+        {
+            "type": "mojang",
             "version": "1.20.2",
             "hash": "5b868151bd02b41319f54c8d4061b8cae84e665c"
         },
         {
+            "type": "mojang",
             "version": "1.20.4",
             "hash": "8dd1a28015f51b1803213892b50b7b4fc76e594d"
+        },
+        {
+            "type": "mojang",
+            "version": "1.20.6",
+            "hash": "145ff0858209bcfc164859ba735d4199aafa1eea"
         }
     ]
 }

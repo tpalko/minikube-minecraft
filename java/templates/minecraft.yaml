@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ${DEPLOYMENT_NAME_BASE}
+  labels:
+    app: ${DEPLOYMENT_NAME_BASE}
 spec:
   selector:
     matchLabels:
@@ -15,16 +17,16 @@ spec:
       volumes:
       - name: log
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-log-${VERSION}-${WORLD_NAME}
+          claimName: ${DEPLOYMENT_NAME_BASE}-log
       - name: backups 
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-backups-${VERSION}-${WORLD_NAME}
+          claimName: ${DEPLOYMENT_NAME_BASE}-backups
       - name: world 
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-world-${VERSION}-${WORLD_NAME}
+          claimName: ${DEPLOYMENT_NAME_BASE}-world
       containers:
       - name: ${IMAGE}
-        image: ${IMAGE}:${VERSION}
+        image: ${IMAGE}:${IMAGE_TAG}
         imagePullPolicy: Never        
         envFrom:
         - configMapRef:
@@ -35,7 +37,7 @@ spec:
         - mountPath: /opt/minecraft/backups
           name: backups 
         - mountPath: "${WORLD_BASE}/${WORLD_NAME}"
-          name: world           
+          name: world     
         ports:
         - containerPort: 25565
           name: default 

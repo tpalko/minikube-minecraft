@@ -1,48 +1,63 @@
 #!/bin/bash 
 
+LOCATE_PLAYER_GREP="UUID of player|with entity id|moved too quickly|Teleported"
+
 function usage() {
   printf "Usage:\n\n"
   printf "\t$0 ACTION -v VERSION\n\n"
   printf "ACTION:\n\n"
   printf "\tshell - shell into running server container\n"
-  printf "\tlogs - tail running server container logs\n\n"
+  printf "\tlogs - tail running server container logs\n"
+  printf "\tlocate - find log records pertaining to player location\n\t=> ${LOCATE_PLAYER_GREP}\n\n"
 }
 
 case $1 in 
   shell|logs)   ACTION=$1
                 shift 
-                echo "Action: ${ACTION}"
+                ;;
+  locate)       ACTION=$1                
+                shift
                 ;;
   *)            usage 
                 exit 1
                 ;;
 esac 
 
-VERSION=
-
 . common 
 . .env 
 
-for VER_WOR_N in $(seq 0 $(( ${#VERSION_ARRAY[@]} - 1 ))); do 
-  echo "$(( ${VER_WOR_N} + 1 )): ${VERSION_ARRAY[VER_WOR_N]}"
-done 
+function do_thing() {
 
-echo -n "? [$(( ${VER_WOR_N} + 1 ))] "
+  case ${TARGET_PLATFORM} in 
+    minikube)   case ${ACTION} in 
+                  locate) CMD="kubectl logs -l app=${MATCH} --tail=-1"
+                          echo ${CMD}
+                          ${CMD} | grep -Ei "${LOCATE_PLAYER_GREP}"
+                          ;;
+                  shell)  kubectl exec -it $(kubectl get pod -l "app=${MATCH}" -o name | head -n 1) -- /bin/bash 
+                          ;;
+                  logs)   kubectl logs -l "app=${MATCH}" -f
+                          ;;
+                esac 
+                ;;
+    docker)     CONTAINER=$(docker ps --filter="name=${MATCH}" --filter="status=running" -q)
+                if [[ -z "${CONTAINER}" ]]; then 
+                  echo "No container matching ${MATCH} for ${TARGET_PLATFORM} platform"
+                  exit 1
+                fi 
+                case ${ACTION} in 
+                  locate) docker logs -f ${CONTAINER} | grep -Ei "${LOCATE_PLAYER_GREP}"
+                          ;;
+                  shell)  docker exec -itu 0 ${CONTAINER} /bin/bash 
+                          ;;
+                  logs)   docker logs -f ${CONTAINER}
+                          ;;
+                esac 
+                ;;
+    esac 
+}
 
-read VER_WOR_N
-
-SEL_VER_WOR=${VERSION_ARRAY[$(( ${VER_WOR_N} - 1 ))]}
-
-export VERSION=${SEL_VER_WOR%%\,*}
-export WORLD_NAME=${SEL_VER_WOR##*\,}
-
-# while [[ $# -gt 0 ]]; do 
-#   case $1 in 
-#     -v)     VERSION=$2
-#             shift; shift 
-#             ;;
-#   esac 
-# done 
+menu 
 
 if [[ -z "${VERSION}" ]]; then 
   usage 
@@ -50,31 +65,8 @@ if [[ -z "${VERSION}" ]]; then
 fi 
 
 TARGET_PLATFORM=$(version_parameter target_platform)
+MATCH="${IMAGE}-${VERSION}-${WORLD_NAME}"
 
-case ${TARGET_PLATFORM} in 
-  minikube)   MATCH="k8s_${IMAGE}_${IMAGE}-${VERSION}-${WORLD_NAME}-[a-f0-9]{8,10}-[a-z0-9]{5}_"
-              . ../scripts/minikube-env.sh
-              ;;
-  docker)     MATCH="${IMAGE}-${VERSION}-${WORLD_NAME}"
-              ;;
-esac 
+echo "TARGET_PLATFORM=${TARGET_PLATFORM}, ACTION=${ACTION}, MATCH=${MATCH}"
 
-echo "TARGET_PLATFORM=${TARGET_PLATFORM}, MATCH=${MATCH}"
-
-CONTAINER=$(docker ps --filter="name=${MATCH}" --filter="status=running" -q)
-
-if [[ -z "${CONTAINER}" ]]; then 
-  echo "No container matching ${MATCH}"
-  exit 1
-fi 
-
-case ${ACTION} in 
-  shell)        echo "shelling into ${CONTAINER}"
-                docker exec -itu 0 ${CONTAINER} /bin/bash
-                ;;
-  logs)         echo "Logging ${CONTAINER}"
-                docker logs -f ${CONTAINER}
-                ;;
-esac 
-
-[[ "${TARGET_PLATFORM}" = "minikube" ]] && . ../scripts/minikube-env-deactivate.sh
+do_thing 

@@ -8,7 +8,8 @@ opt_lookup = {
     '-w': 'world_name',    
     '-v': 'version',
     '-m': 'gamemode',
-    '-p': 'target_platform',    
+    '-p': 'target_platform',
+    '--mods': 'mods'
 }
 
 def _usage():
@@ -63,11 +64,11 @@ if (('version' not in opts or 'world_name' not in opts) and action in ['get', 'a
 
 env = {}
 
-if not os.path.exists('.jenv'):
-  with open('.jenv', 'w') as f:
+if not os.path.exists('.worlds'):
+  with open('.worlds', 'w') as f:
     f.write(json.dumps({'worlds': []}, indent=4))
 
-with open('.jenv', 'r') as f:
+with open('.worlds', 'r') as f:
     env = json.loads(f.read())
 
 if 'worlds' in env:
@@ -110,5 +111,5 @@ if 'worlds' in env:
 
             print(json.dumps(env, indent=4))
 
-        with open('.jenv', 'wb') as f:
+        with open('.worlds', 'wb') as f:
             f.write(json.dumps(env, indent=4).encode('utf-8'))

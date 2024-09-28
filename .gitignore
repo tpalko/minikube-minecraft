@@ -1,7 +1,7 @@
 worlds
 src
-*.jenv
-*_backup_marker
+.versions
+.worlds
 .env
 live
 backups

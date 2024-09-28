@@ -21,10 +21,15 @@ INTERACTIVE=${INTERACTIVE:=0}
 function find_host_for_version() {
 
   POD_NAME=$(kubectl get pod -o name | grep ${IMAGE}-${VERSION}-${WORLD_NAME})
-  if [[ -n "${POD_NAME}" ]]; then 
-    NEW_HOST=$(kubectl get ${POD_NAME} -o json | jq -r ".status.podIP")
-  fi 
+  NEW_HOST=""
 
+  if [[ -z "${POD_NAME}" ]]; then 
+    echo "No pod found matching ${IMAGE}-${VERSION}-${WORLD_NAME}"
+    return 2
+  fi 
+  
+  NEW_HOST=$(kubectl get ${POD_NAME} -o json | jq -r ".status.podIP")
+  
   #HOST_CONTAINER_FILTER="^k8s_POD_${IMAGE}-${VERSION}-[a-f0-9]{9,10}-[a-z0-9]{5}_"
   #DOCKER_CONTAINER_ID=$(docker ps --filter="name=${HOST_CONTAINER_FILTER}" -q)
 
@@ -39,14 +44,14 @@ function find_host_for_version() {
   #NEW_HOST=$(docker inspect $(docker ps --filter="name=${HOST_CONTAINER_FILTER}" -q) | jq -r ".[] | .NetworkSettings | .Networks | .bridge | .IPAddress")
   
   if [[ -z "${NEW_HOST}" || "${NEW_HOST}" = "null" ]]; then 
-    echo "No IP address found for ${IMAGE}-${VERSION}-${WORLD_NAME}. Skipping ${VERSION}."
+    echo "No IP address found for ${IMAGE}-${VERSION}-${WORLD_NAME}"
     return 2
   fi 
 
   VERSION_HOST_ARRAY=(${NEW_HOST})
 
   if [[ ${#VERSION_HOST_ARRAY[@]} -gt 1 ]]; then 
-    echo "Multiple IP addresses found for ${IMAGE}-${VERSION}-${WORLD_NAME} (${VERSION_HOST_ARRAY[@]}). Skipping ${VERSION}."
+    echo "Multiple IP addresses found for ${IMAGE}-${VERSION}-${WORLD_NAME}: ${VERSION_HOST_ARRAY[@]}"
     return 2
   fi 
 
@@ -66,12 +71,16 @@ function scrape_hosts() {
   HOSTS_ARRAY=${TYPE}_HOSTS 
   VERSION_HOST_PAIRS_ARRAY=${TYPE}_VERSION_HOST_PAIRS
 
-  for VERSION_N in ${VERSION_ARRAY[@]}; do 
+  echo "${WORLD_ARRAY[@]}"
+
+  for VERSION_N in ${WORLD_ARRAY[@]}; do 
 
     export VERSION=${VERSION_N%%\,*}
     export WORLD_NAME=${VERSION_N##*\,}
 
-    echo "Looking for ${TYPE} version ${VERSION} host pod.."  
+    echo ""
+    echo "---"
+    echo "Looking for pod: ${TYPE} type, world ${WORLD_NAME}, version ${VERSION}"  
     NEW_HOST=$(find_host_for_version)
     RES=$?
 
@@ -81,7 +90,7 @@ function scrape_hosts() {
       #echo "host search resulted in \"${NEW_HOST}\", subbing in minikube as host"
       #NEW_HOST=10.244.0.3
     else
-      echo "host search failed (${RES}: ${NEW_HOST}) - no containers"
+      echo "host search failed: code ${RES}: ${NEW_HOST}"
       continue
     fi 
 
@@ -197,6 +206,7 @@ function run_container() {
   DOCKER_RUN_CMD="docker run -d --env-file .env \
     -e JAVA_VERSION_HOST_PAIRS=${JAVA_HOST_STRING// /:} \
     -e BEDROCK_VERSION_HOST_PAIRS=${BEDROCK_HOST_STRING// /:} \
+    -p 25565:25565 \
     ${NAMEPARAM} ${NETWORKPARAM} minecraft-proxy:latest"
   echo "--------------------------------------------------"
   echo "-- Starting new comtainer.. $(date)"

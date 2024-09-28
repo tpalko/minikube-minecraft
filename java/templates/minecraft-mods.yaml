@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${DEPLOYMENT_NAME_BASE}
+  labels:
+    app: ${DEPLOYMENT_NAME_BASE}
+spec:
+  selector:
+    matchLabels:
+      app: ${DEPLOYMENT_NAME_BASE}
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: ${DEPLOYMENT_NAME_BASE}
+    spec:
+      volumes:
+      - name: log
+        persistentVolumeClaim:
+          claimName: ${DEPLOYMENT_NAME_BASE}-log
+      - name: backups 
+        persistentVolumeClaim:
+          claimName: ${DEPLOYMENT_NAME_BASE}-backups
+      - name: world 
+        persistentVolumeClaim:
+          claimName: ${DEPLOYMENT_NAME_BASE}-world
+      - name: mods 
+        persistentVolumeClaim:
+          claimName: ${DEPLOYMENT_NAME_BASE}-mods
+      containers:
+      - name: ${IMAGE}
+        image: ${IMAGE}:${IMAGE_TAG}
+        imagePullPolicy: Never        
+        envFrom:
+        - configMapRef:
+            name: ${DEPLOYMENT_NAME_BASE}
+        volumeMounts:
+        - mountPath: /opt/minecraft/log
+          name: log
+        - mountPath: /opt/minecraft/backups
+          name: backups 
+        - mountPath: "${WORLD_BASE}/${WORLD_NAME}"
+          name: world     
+        - mountPath: "${WORLD_BASE}/mods"      
+          name: mods 
+        ports:
+        - containerPort: 25565
+          name: default 
+        - containerPort: 25575
+          name: mcrcon
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${IMAGE}-service-${VERSION_HYPHEN}-${WORLD_NAME}
+  # labels:
+  #   kubernetes.io/minikube-addons-endpoint: ingress
+spec:
+  type: NodePort
+  ports:
+    - name: default
+      port: 25565
+      targetPort: default
+    - name: mcrcon
+      port: 25575
+      targetPort: mcrcon
+  selector:
+    app: ${DEPLOYMENT_NAME_BASE}

@@ -7,6 +7,7 @@ RUN apt-get -y update \
     gettext-base \
     iputils-ping \
     nginx-full \
+    procps \
     telnet \
     vim \
     wget \
@@ -23,5 +24,7 @@ COPY nginx-java-tcp.conf.tmpl .
 
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
+
+EXPOSE 25565/tcp
 
 ENTRYPOINT ["./entrypoint.sh"]

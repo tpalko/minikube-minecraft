@@ -1,34 +1,36 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ${IMAGE}-${VERSION}
+  name: ${DEPLOYMENT_NAME_BASE}
+  labels:
+    app: ${DEPLOYMENT_NAME_BASE}
 spec:
   selector:
     matchLabels:
-      app: ${IMAGE}-${VERSION}
+      app: ${DEPLOYMENT_NAME_BASE}
   replicas: 1
   template:
     metadata:
       labels:
-        app: ${IMAGE}-${VERSION}
+        app: ${DEPLOYMENT_NAME_BASE}
     spec:
       volumes:
       - name: log
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-log-${VERSION}
+          claimName: ${DEPLOYMENT_NAME_BASE}-log
       - name: backups 
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-backups-${VERSION}
+          claimName: ${DEPLOYMENT_NAME_BASE}-backups
       - name: world 
         persistentVolumeClaim:
-          claimName: minecraft-${TYPE}-world-${VERSION}
+          claimName: ${DEPLOYMENT_NAME_BASE}-world
       containers:
       - name: ${IMAGE}
-        image: ${IMAGE}:${VERSION}
+        image: ${IMAGE}:${IMAGE_TAG}
         imagePullPolicy: Never        
         envFrom:
         - configMapRef:
-            name: ${IMAGE}-${VERSION}
+            name: ${DEPLOYMENT_NAME_BASE}
         volumeMounts:
         - mountPath: /opt/minecraft/log
           name: log
@@ -43,7 +45,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${IMAGE}-service-udp-${VERSION_HYPHEN}
+  name: ${IMAGE}-service-udp-${VERSION_HYPHEN}-${WORLD_NAME}
   # labels:
   #   kubernetes.io/minikube-addons-endpoint: ingress
 spec:
@@ -54,12 +56,12 @@ spec:
       targetPort: default
       protocol: UDP
   selector:
-    app: ${IMAGE}
+    app: ${DEPLOYMENT_NAME_BASE}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${IMAGE}-service-tcp-${VERSION_HYPHEN}
+  name: ${IMAGE}-service-tcp-${VERSION_HYPHEN}-${WORLD_NAME}
   # labels:
   #   kubernetes.io/minikube-addons-endpoint: ingress
 spec:
@@ -70,4 +72,4 @@ spec:
       targetPort: default
       protocol: TCP
   selector:
-    app: ${IMAGE}
+    app: ${DEPLOYMENT_NAME_BASE}

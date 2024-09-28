@@ -24,7 +24,7 @@ This is a good place to mention that there are some operational differences betw
 
 Because of the different methods of locating the appropriate server archive, the configuration for each variant needs to be handled differently and this is covered in the configuration section below.
 
-### Create configuration 
+### Create configuration (OUTDATED -- 9/27/2024, must account for .worlds + .versions update)
 
 `minecraft-up` relies on two configuration files: `.env` and `.jenv`.
 
@@ -72,20 +72,41 @@ This script will:
 
 ### Post-Deploy Maintenance Bits 
 
+#### Building a server image at a new version
+
+* grab the server download URL
+  * https://launcher.mojang.com/v1/objects/${HASH}/server.jar
+  * https://maven.neoforged.net/releases/net/neoforged/forge/${VERSIONSET}/forge-${VERSIONSET}-installer.jar
+* extract the hash, and create a new `.versions` entry
+  * mojang uses HASH
+  * neoforged uses VERSIONSET
+* `./build -v VERSION [--mods on]`
+
 #### Migrating to another version 
 
 If you have a world on version X, and then version Y is released, how do you deploy that X world onto a new Y server?
 
+The basic answer is to create a new entry in `.jenv` representing the same world but with the new desired version, and then deploy that entry, using a backup of the world at the old version with `-b`.
+
+Be sure to build the image at the proper version first.
+
 ##### The Java path
 
-* grab the server download URL
-* extract the hash, and create a new .jenv entry with envmanager
-* ./build -v Y
-* ./deploy up -v Y -w your-world-name -b /path/to/latest/X/backup
-* maybe minikube ssh -> sudo rm minecraft/java-volumes-Y/world/session.lock 
-* restart launcher to pick up Y
-* fix the multiplayer server if you got a new port
-* restart proxy -> ./run.sh start
+* make a new `.jenv` entry, copying everything but changing the version to the new value
+* `./deploy up -b /path/to/latest/world/backup/at/old/version`
+* maybe `minikube ssh` -> `sudo rm minecraft/java-volumes-Y/world/session.lock`
+* restart proxy with `./run.sh start`
+
+#### World Branching 
+
+If something bad and irreversable happens in a world, and backups are being taken (the default in these multiplayer deployments), do the following:
+
+* wait until one more backup is taken (./mcshell, look at the last backup time, wait until another one is taken, wait until everything is copied to the host)
+* identify the backup you want, based on when the bad thing happened
+* run ./deploy up -b path-to-desired-backup -f <-- the -f is necessary because world data already exists where you are deploying your backup, and CHOOSE THE CORRECT WORLD FROM THE MENU
+* on the host backups/version/world, make a folder `branch-description-of-why-youre-branching` and move all backups _after_ the one you just deployed into it
+* the normal backup process will continue to fill in backup files in the main folder
+* unless you ever deploy the _latest_ backup from that branch folder, that version of the universe is frozen
 
 #### Switching Worlds
 
@@ -99,7 +120,7 @@ where `PATH_TO_LAST_BACKUP` is only required if the restore point you want isn't
 
 Otherwise, `PATH_TO_LAST_BACKUP` can point to literally any local file anywhere on disk.
 
-**CAUTION** Sometimes the last available backup file `deploy up` will use to restore from is corrupted. One possible way this can happen is the host-side cron copying the archive file before it is fully written in the container, although there are locks and checks in place to prevent this from happening, it still may happen. If you look in this folder and find the archive file size is pretty steady and slowly increasing, but every so often there's a file in the sequence that is noticeably smaller than the others.. those smallers ones are probably corrupted. If one of these corrupted files is the last file.. your restore won't go well.
+**CAUTION** Sometimes the last available backup file `deploy up` will use to restore from is corrupted. One possible way this can happen is the host-side cron copying the archive file before it is fully written in the container, although there are locks and checks in place to prevent this from happening, there is still a small chance it may happen. If you look in this folder and find the archive file size is pretty steady and slowly increasing, but every so often there's a file in the sequence that is noticeably smaller than the others.. those smallers ones are probably corrupted. If one of these corrupted files is the last file.. your restore won't go well.
 
 **The Fix (create a new backup and copy it off)**
 
@@ -120,22 +141,23 @@ ls backups/VERSION/WORLD_NAME
 #### Migrating a singleplayer world into multiplayer 
 
 1. find your singleplayer world data in ~/.minecraft/saves
-2. make sure there are no spaces in the folder name containing your world data
-3. run envmanager to add the world to the multiplayer world list 
+2. make sure there are no spaces in the folder name containing your world data. I generally rename it to a standard format of hyphen-separated lowercase.
+3. run envmanager to add the world to the multiplayer world list - this has nothing to do with the world data yet, it's just a deployment definition we'll associate with the world data in the next step
 ```
 ./envmanager add -w softie-balls -v 1.20.4 -m creative -p minikube 
 ```
-4. run deploy to use the world data in a multiplayer deployment 
+4. run deploy to use the world data in a multiplayer deployment. this is where we associate the deployment with the world data.
 ```
 ./deploy up -b ~/.minecraft/saves/a
 ```
-5. restart the proxy 
 6. if the pod crashes, clear out the session.lock file 
 ```
 $ minikube ssh
 > cd minecraft/java/volumes-softie-balls-1.20.4/world
 > sudo rm session.lock
 ```
+7. watch the pod logs until the server is actually listening
+8. restart the proxy 
 
 ### Monitor 
 
@@ -161,18 +183,12 @@ network, the proxy server needs to be running:
 /proxy $ ./run.sh start 
 ```
 
-_and_ the following requirements must be met:
+_and_ the following common sense requirements must be met:
 
-* your host and/or router firewall are configured to allow TCP <incremented port> to your host machine 
-* any port forwarding on the router is set up for port <incremented port> -> host machine 
+* firewall stuff: host and/or router firewall are configured to allow relevant ports/protocols
+* port forwarding stuff: port forwarding on the router is set up for relevant ports/protocols
 
-The following are all valid methods for connecting to the server:
-
-* minikube tunnel + kubectl get service, look for desired NodePort service: Cluster IP + 25565
-* docker inspect POD container: POD IP + 25565
-* minikube service --all: associated URL for 25565 target port 
-* proxy: localhost + incremented port 
-
+For an in-depth discussion on how the proxy works and what problems it's solving, see `The Networking`.
 
 Now, you can add a multiplayer server at `<your hostname>:<incremented port>`
 
@@ -218,32 +234,50 @@ see why latest p8s backup 2023-04-04-19-14 copied to host but isn't on the conta
 
 ### The Networking 
 
-Ultimately, it would be great to feed and store world data during gameplay from 
-physical storage, where it would be subject to all the trappings of a resilient,
-backed-up system and we would be free to choose things like whether gameplay disk 
-I/O was on SSD or RAID 1. Several layers of abstraction later, that utopia of 
-nerdy minecrafting may be a far reach. But we can get close.
-
 The networking for Minecraft hosted on Minikube looks something like this:
+
+```
+host (192.168.1.2)
+|-- bridge network 192.168.49.1
+  - minikube container (192.168.49.2)
+    |-- bridge network 172.17.0.1
+        - minecraft-server container (pod IP 172.17.0.4)
+    |-- overlay network
+        - NodePort service w/ cluster IP in 10.96/12 forwarding 25565 to some 32xxx
+```
+
+With only this layout, we can access the server _only from the host_ one of two ways:
+
+* the pod IP
+* the minikube container IP @ the NodePort service forwarded port 
+
+With `minikube tunnel`, we add a third:
+
+* the NodePort service cluster IP
 
 ```
 $ sudo route -ne 
 ...
 172.17.0.4      192.168.49.2    255.255.255.255 UGH       0 0          0 br-8d38ed736202
-(172.17.0.4/32 -> 192.168.49.2 on minikube bridge docker network interface)
 ...
 ```
 
-```
-host (192.168.1.2)
 |-- host network 
     - minecraft-proxy container (host IP)
       [ 25565 minecraft-server <- NodePort service <- 25565 minikube container <- 25565 172.17.0.4 <- 25565 host ] (per 172.17.0.4 route)
-|-- bridge network 192.168.49.1
-    - minikube (192.168.49.2)
-      |-- bridge network 172.17.0.1
-          - minecraft-server container (172.17.0.4)
-```
+
+
+
+
+The following are all valid methods for connecting to the server:
+
+
+* minikube tunnel + kubectl get service, look for desired NodePort service: Cluster IP + 25565
+* docker inspect POD container: POD IP + 25565
+* minikube service --all: associated URL for 25565 target port 
+* proxy: localhost + incremented port 
+
+
 
 _The minecraft-proxy container and the route table entry are not necessary if you only want to play on the machine that's hosting minikube. In that case, minikube is already exposing a forwarded port to the NodePort service cluster IP, and that forwarded port is available to the host because minikube is on a bridge network. But it's not available anywhere else, because only the host has a route table entry for its docker bridge networks._
 
@@ -261,9 +295,25 @@ have more control over and doesn't conflict with the minikube conventions, i.e.
 we tunnel a single IP off to the side and the official minikube overlay tunnel 
 can come and go as it pleases without interference.
 
+#### minikube tunnel 
+
+`minikube tunnel` adds this entry to the host:
+
+```
+10.96.0.0/12    192.168.49.2                                     br-f8daf54ddfa2
+```
+
+
+
 See [the proxy readme](proxy/README.md) for further instructions.
 
 ### Storage and Backups
+
+Ultimately, it would be great to feed and store world data during gameplay from 
+physical storage, where it would be subject to all the trappings of a resilient,
+backed-up system and we would be free to choose things like whether gameplay disk 
+I/O was on SSD or RAID 1. Several layers of abstraction later, that utopia of 
+nerdy minecrafting may be a far reach. But we can get close.
 
 Now that our containers are all up and chatty, how do we assure that everything 
 can burn to the ground and come right back? 

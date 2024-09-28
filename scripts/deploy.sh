@@ -36,11 +36,12 @@ export IMAGE
 export SPEC_VERSION
 export SPEC_WORLD_NAME
 export SPEC_BACKUP_FILE 
+export ALLOW_MIGRATION_FROM_OLD_VERSION
 
 FORCE_WORLD_DATA_WRITE=0
 LEVELNAME_FILE=levelname.txt
-CONTAINER_USER_ID=996
-CONTAINER_GROUP_ID=996
+CONTAINER_USER_ID=999
+CONTAINER_GROUP_ID=999
 
 ###########################################
 #
@@ -62,6 +63,9 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
     -b)     SPEC_BACKUP_FILE="$2"
+            shift; shift 
+            ;;
+    -m)     ALLOW_MIGRATION_FROM_OLD_VERSION="$2"
             shift; shift 
             ;;
     *)      echo "$1 is not recognized as a command-line argument" && exit 1
@@ -117,6 +121,39 @@ function clear_world_data() {
   DESTROY_CMD="sudo rm -rf ${VERSIONED_WORLD_PATH}/*"
   target_platform_cmd "${DESTROY_CMD}"
   echo "Destroyed!"
+}
+
+function clear_session_lock() {
+  if [[ -z "${VERSIONED_WORLD_PATH}" ]]; then 
+    echo "Cannot remove session lock: VERSIONED_WORLD_PATH is not set"
+    return
+  fi 
+  echo "Removing session.lock ${VERSIONED_WORLD_PATH}/session.lock"
+  target_platform_cmd "sudo rm -vf ${VERSIONED_WORLD_PATH}/session.lock"
+}
+
+function fix_levelname_file() {
+  echo "World data found, but no ${LEVELNAME_FILE} level name file was found. This should be corrected - but has it changed?"
+  echo "If it hasn't changed (-w had no effect on the value found in .jenv), we can make a reasonable assumption that this"
+  echo "value is what it was when this current world data was placed or generated."
+  echo "If it has changed (-w made the value in .jenv something different), we can make a reasonable assumption that the original"
+  echo "value is what it was when this current world data was placed or generated."
+  if [[ "${ORIGINAL_WORLD_NAME}" = "${WORLD_NAME}" ]]; then 
+    echo "No, it hasn't. Guessing \"${WORLD_NAME}\" and writing to ${PATH_TO_LEVELNAME_FILE}"      
+    WORLD_NAME_TO_WRITE="${WORLD_NAME}"
+  else 
+    echo "Yes, it has! Guessing the original value ${ORIGINAL_WORLD_NAME} and writing to ${PATH_TO_LEVELNAME_FILE}"
+    WORLD_NAME_TO_WRITE="${ORIGINAL_WORLD_NAME}"      
+  fi 
+
+  echo "Creating ${PATH_TO_LEVELNAME_FILE}"
+  target_platform_cmd "sudo touch ${PATH_TO_LEVELNAME_FILE}"
+  echo "Permissioning ${PATH_TO_LEVELNAME_FILE}"
+  target_platform_cmd "sudo chmod 664 ${PATH_TO_LEVELNAME_FILE}"
+  #echo "Owning ${PATH_TO_LEVELNAME_FILE}"
+  #target_platform_cmd "sudo chown ${CONTAINER_USER_ID}:${CONTAINER_GROUP_ID} ${PATH_TO_LEVELNAME_FILE}"
+  echo "Writing level name to ${PATH_TO_LEVELNAME_FILE}"
+  target_platform_cmd "echo -n ${WORLD_NAME_TO_WRITE} > ${PATH_TO_LEVELNAME_FILE}"
 }
 
 function load() {
@@ -194,8 +231,9 @@ function load() {
   target_platform_cmd "sudo mv -nv ${VERSIONED_WORLD_PATH}/${WORK_FOLDER}/* ${VERSIONED_WORLD_PATH}"
   echo "remove now-empty transmission folder ${VERSIONED_WORLD_PATH}/${WORK_FOLDER}"
   target_platform_cmd "sudo rm -rvf ${VERSIONED_WORLD_PATH}/${WORK_FOLDER}"
-  echo "remove session.lock ${VERSIONED_WORLD_PATH}/session.lock"
-  target_platform_cmd "sudo rm -vf ${VERSIONED_WORLD_PATH}/session.lock"
+  
+  clear_session_lock
+
   echo "remove local work folder ${WORK_FOLDER}"
   rm -rf ${WORK_FOLDER}
   
@@ -251,16 +289,21 @@ function up() {
   #
   # volumes 
   # 
+  VOLUMES=(backups log world)
+  if [[ ${MODS} = "on" ]]; then 
+    VOLUMES+=(mods)
+  fi 
 
   # -- create the "local path" folders for the PersistentVolume resources
-  for VOLUME in world backups log; do 
+  for VOLUME in ${VOLUMES[@]}; do 
     echo "Making ${VERSIONED_VOLUME_BASE}/${VOLUME}"
     target_platform_cmd "mkdir -p ${VERSIONED_VOLUME_BASE}/${VOLUME}"
     target_platform_cmd "sudo chown -R ${CONTAINER_USER_ID}:${CONTAINER_GROUP_ID} ${VERSIONED_VOLUME_BASE}/${VOLUME}"
   done 
 
-  PATH_TO_LEVELNAME_FILE="${VERSIONED_VOLUME_BASE}/world/${LEVELNAME_FILE}"
-  export VERSIONED_WORLD_PATH=${VERSIONED_VOLUME_BASE}/world
+  export VERSIONED_WORLD_PATH=${VERSIONED_VOLUME_BASE}/world  
+  PATH_TO_LEVELNAME_FILE="${VERSIONED_WORLD_PATH}/${LEVELNAME_FILE}"
+  
 
   if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
 
@@ -276,12 +319,20 @@ function up() {
     #   minikube ssh "sudo chown -R ${CONTAINER_USER_ID}:${CONTAINER_GROUP_ID} ${VERSIONED_VOLUME_BASE}/${VOLUME}"
     # done 
 
+    
     echo "Creating volumes.."
-    YAML=$(cat ../templates/volumes.yaml | envsubst)
-    if [[ ${SHOW_TEMPLATES} -eq 1 ]]; then 
-      echo "${YAML}"
-    fi 
-    echo "${YAML}" | kubectl apply -f -
+    for VOLUME in ${VOLUMES[@]}; do 
+      export VOLUME_TYPE=${VOLUME}
+      export VOLUME_SIZE=10Gi
+      YAML=$(cat ../templates/volume-and-claim.yaml | envsubst)      
+      if [[ ${SHOW_TEMPLATES} -eq 1 ]]; then 
+        echo "${YAML}"
+      fi 
+      echo "Creating ${VOLUME_SIZE} volume and claim for ${VOLUME_TYPE}"   
+      echo "${YAML}" | kubectl apply -f -      
+      unset VOLUME_TYPE
+      unset VOLUME_SIZE 
+    done 
 
     # PATH_TO_LEVELNAME_FILE="minecraft/${TYPE}/volumes-${VERSION}/world/${LEVELNAME_FILE}"
 
@@ -323,50 +374,86 @@ function up() {
   # -- if a backup is needed and not found, let it be blank
   # -- this would be deploying a new world name
   
+  echo "User provided:"
+  echo "SPEC_BACKUP_FILE => ${SPEC_BACKUP_FILE}"
+  echo "WORLD_NAME => ${WORLD_NAME}"
+  echo "VERSION => ${VERSION}"
+  echo "FORCE_WORLD_DATA_WRITE => ${FORCE_WORLD_DATA_WRITE}"
+
+  echo "Configuration:"
+  echo "VERSIONED_VOLUME_BASE => ${VERSIONED_VOLUME_BASE}"
+  echo "VERSIONED_WORLD_PATH => ${VERSIONED_WORLD_PATH}"
+  
+  echo "Inspection:"
+  echo "FOUND_WORLD => ${FOUND_WORLD}"
+  echo "WORLD_DATA_PRESENT => ${WORLD_DATA_PRESENT}"
+  
 
   if [[ ${FORCE_WORLD_DATA_WRITE} -eq 0 && "${WORLD_DATA_PRESENT}" = "yes" && -n "${FOUND_WORLD}" && "${FOUND_WORLD}" = "${WORLD_NAME}" ]]; then     
+
     echo "World data found, and it matches the environment (FORCE_WORLD_DATA_WRITE=${FORCE_WORLD_DATA_WRITE} WORLD_DATA_PRESENT=${WORLD_DATA_PRESENT} FOUND_WORLD=${FOUND_WORLD} WORLD_NAME=${WORLD_NAME})"
+    clear_session_lock
+
   elif [[ ${FORCE_WORLD_DATA_WRITE} -eq 1 || ("${WORLD_DATA_PRESENT}" = "no" || (-n "${FOUND_WORLD}" && "${FOUND_WORLD}" != "${WORLD_NAME}")) ]]; then 
+    
     echo "World data not found, or the found world name doesn't match the environment, or we're forcing deployment (FORCE_WORLD_DATA_WRITE=${FORCE_WORLD_DATA_WRITE} WORLD_DATA_PRESENT=${WORLD_DATA_PRESENT} FOUND_WORLD=${FOUND_WORLD} WORLD_NAME=${WORLD_NAME})"
-    if [[ -n "${SPEC_BACKUP_FILE}" ]]; then 
+    
+    if [[ -n "${SPEC_BACKUP_FILE}" && (-f ${SPEC_BACKUP_FILE} || -d ${SPEC_BACKUP_FILE}) ]]; then 
       echo "Using specified backup ${SPEC_BACKUP_FILE}"
       BACKUP_TO_LOAD="${SPEC_BACKUP_FILE}"
-    else 
+    fi 
+
+    if [[ -z "${BACKUP_TO_LOAD}" ]]; then 
+      echo "No backup specified, looking in backups folder"
       echo "Searching for a recent backup of ${WORLD_NAME} in backups/${VERSION}/${WORLD_NAME}"
       BACKUP_TO_LOAD=$(find "${PWD}/backups/${VERSION}/${WORLD_NAME}" -name "*.tar.gz" -type f 2>/dev/null | sort -n -r | head -n 1)
     fi
+
+    if [[ -z "${BACKUP_TO_LOAD}" ]]; then 
+      
+      if [[ -n "${ALLOW_MIGRATION_FROM_OLD_VERSION}" ]]; then 
+        echo "No backup found in backups folder, but the user has suggested migrating from version ${ALLOW_MIGRATION_FROM_OLD_VERSION}"
+        echo "Searching for a recent backup of ${WORLD_NAME} in backups/${ALLOW_MIGRATION_FROM_OLD_VERSION}/${WORLD_NAME}"
+        BACKUP_TO_LOAD=$(find "${PWD}/backups/${ALLOW_MIGRATION_FROM_OLD_VERSION}/${WORLD_NAME}" -name "*.tar.gz" -type f 2>/dev/null | sort -n -r | head -n 1)
+      fi 
+    fi 
     
     if [[ -z "${BACKUP_TO_LOAD}" ]]; then 
-      echo "A backup could not be found (VERSION=${VERSION}, WORLD_NAME=${WORLD_NAME})"
-      clear_world_data
+      echo "A backup could not be found"
+      if [[ "${WORLD_DATA_PRESENT}" = "no" ]]; then 
+        echo "No world data is here, so let's go ahead and let it generate some"
+      else 
+        echo "We don't know what to do!!"
+        exit 1
+        #clear_world_data
+      fi 
     else
       echo "Loading backup ${BACKUP_TO_LOAD}"
       load "${BACKUP_TO_LOAD}"
     fi 
-  elif [[ "${WORLD_DATA_PRESENT}" = "yes" && -z "${FOUND_WORLD}" ]]; then 
-    echo "World data found, but no ${LEVELNAME_FILE} level name file was found. This should be corrected - but has it changed?"
-    echo "If it hasn't changed (-w had no effect on the value found in .jenv), we can make a reasonable assumption that this"
-    echo "value is what it was when this current world data was placed or generated."
-    echo "If it has changed (-w made the value in .jenv something different), we can make a reasonable assumption that the original"
-    echo "value is what it was when this current world data was placed or generated."
-    if [[ "${ORIGINAL_WORLD_NAME}" = "${WORLD_NAME}" ]]; then 
-      echo "No, it hasn't. Guessing \"${WORLD_NAME}\" and writing to ${PATH_TO_LEVELNAME_FILE}"      
-      WORLD_NAME_TO_WRITE="${WORLD_NAME}"
-    else 
-      echo "Yes, it has! Guessing the original value ${ORIGINAL_WORLD_NAME} and writing to ${PATH_TO_LEVELNAME_FILE}"
-      WORLD_NAME_TO_WRITE="${ORIGINAL_WORLD_NAME}"      
-    fi 
 
-    echo "Creating ${PATH_TO_LEVELNAME_FILE}"
-    target_platform_cmd "sudo touch ${PATH_TO_LEVELNAME_FILE}"
-    echo "Permissioning ${PATH_TO_LEVELNAME_FILE}"
-    target_platform_cmd "sudo chmod 664 ${PATH_TO_LEVELNAME_FILE}"
-    #echo "Owning ${PATH_TO_LEVELNAME_FILE}"
-    #target_platform_cmd "sudo chown ${CONTAINER_USER_ID}:${CONTAINER_GROUP_ID} ${PATH_TO_LEVELNAME_FILE}"
-    echo "Writing level name to ${PATH_TO_LEVELNAME_FILE}"
-    target_platform_cmd "echo -n ${WORLD_NAME_TO_WRITE} > ${PATH_TO_LEVELNAME_FILE}"
+  elif [[ "${WORLD_DATA_PRESENT}" = "yes" && -z "${FOUND_WORLD}" ]]; then 
+
+    fix_levelname_file
+
   else 
-    echo "No expected convergence of state was observed (FORCE_WORLD_DATA_WRITE=${FORCE_WORLD_DATA_WRITE} WORLD_DATA_PRESENT=${WORLD_DATA_PRESENT} FOUND_WORLD=${FOUND_WORLD} WORLD_NAME=${WORLD_NAME})"
+
+    echo "No expected convergence of state was observed"
+
+  fi 
+
+  #############################3
+  #
+  # mods 
+  # 
+
+  if [[ ${MODS} = "on" ]]; then 
+    
+    # copy mods out of mods/version/mods-installed to mods folder 
+    target_platform_cmd "sudo rm -rvf ${VERSIONED_VOLUME_BASE}/mods/*"
+    docker cp "mods/${VERSION}/mods-installed" minikube:"${VERSIONED_VOLUME_BASE}/mods/"
+    target_platform_cmd "sudo mv ${VERSIONED_VOLUME_BASE}/mods/mods-installed/* ${VERSIONED_VOLUME_BASE}/mods"
+    target_platform_cmd "sudo rm -rvf ${VERSIONED_VOLUME_BASE}/mods/mods-installed/"
   fi 
 
   #############################3
@@ -398,7 +485,9 @@ function up() {
   elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
 
     echo "Please modify docker-compose.yml to include the following as `environment`:"
+    for PATCH_ENV in ${PATCH_ENVIRONMENT[@]}; do 
     echo "    - ${PATCH_ENV}=\${${PATCH_ENV}}"
+    done 
     
   fi 
 
@@ -410,7 +499,7 @@ function up() {
   if [[ "${TARGET_PLATFORM}" = "minikube" ]]; then 
     
     echo "Creating ${DEPLOYMENT_NAME_BASE} deployment, and services.."
-    YAML=$(cat templates/minecraft.yaml | envsubst)
+    YAML=$(cat ${MINECRAFT_TEMPLATE} | envsubst)
     if [[ ${SHOW_TEMPLATES} -eq 1 ]]; then 
       echo "${YAML}"
     fi 
@@ -471,8 +560,8 @@ function down() {
 
     echo "Deleting configmap.."
     cat templates/minecraft_env.yaml | envsubst | kubectl delete -f - || echo "Env delete failed"
-    echo "Deleting volumes, deployment, and services.."
-    cat templates/minecraft.yaml | envsubst | kubectl delete -f - || echo "Deployment delete failed"
+    echo "Deleting deployment and services.."
+    cat ${MINECRAFT_TEMPLATE} | envsubst | kubectl delete -f - || echo "Deployment delete failed"
   
   elif [[ "${TARGET_PLATFORM}" = "docker" ]]; then 
 
@@ -505,24 +594,13 @@ function list() {
 . common 
 . .env 
 
-for VER_WOR_N in $(seq 0 $(( ${#VERSION_ARRAY[@]} - 1 ))); do 
-  echo "$(( ${VER_WOR_N} + 1 )): ${VERSION_ARRAY[VER_WOR_N]}"
-done 
-
-echo -n "? [$(( ${VER_WOR_N} + 1 ))] "
-
-read VER_WOR_N
-
-SEL_VER_WOR=${VERSION_ARRAY[$(( ${VER_WOR_N} - 1 ))]}
-
-export VERSION=${SEL_VER_WOR%%\,*}
-export WORLD_NAME=${SEL_VER_WOR##*\,}
+menu 
 
 # -- 11/6/23: 
 # -- whatever SPEC parameters are passed are used to match on the available worlds 
 # -- deploy no longer makes changes/updates to .jenv
 # -- the worlds that match are acted on
-# for VERSION in ${VERSION_ARRAY[@]}; do 
+# for VERSION in ${WORLD_ARRAY[@]}; do 
   
 #   export VERSION=${VERSION_WORLD%%\,*}
 #   export WORLD_NAME=${VERSION_WORLD##*\,}
@@ -537,8 +615,11 @@ export DEPLOYMENT_NAME_BASE=${IMAGE}-${VERSION}-${WORLD_NAME}
 
 export GAMEMODE=$(version_parameter gamemode)
 export TARGET_PLATFORM=$(version_parameter target_platform)
+export MODS=$(version_parameter mods)
 export CRONTAB_TITLE="${DEPLOYMENT_NAME_BASE} ${TARGET_PLATFORM} world volume backup"
 export CLEAR_CRONTAB=0
+export IMAGE_TAG=${VERSION}
+export MINECRAFT_TEMPLATE=templates/minecraft.yaml
 
 # export WORLD_NAME=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .world_name")
 # export GAMEMODE=$(cat .jenv | jq -r ".worlds | .[] | select(.version == \"${VERSION}\") | .gamemode")
@@ -561,6 +642,13 @@ export ORIGINAL_WORLD_NAME=${WORLD_NAME}
 echo "Using world name: ${WORLD_NAME}"
 
 export MOTD="${WORLD_NAME}-${VERSION}"
+
+if [[ ${MODS} = on ]]; then
+  MOTD=${MOTD}-mods
+  IMAGE_TAG=${IMAGE_TAG}m
+  MINECRAFT_TEMPLATE=templates/minecraft-mods.yaml
+fi 
+
 # -- change dots to hyphens for k8s standard domain naming, apparently only a problem for Service 
 export VERSION_HYPHEN=${VERSION//./-}
 

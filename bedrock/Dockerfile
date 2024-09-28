@@ -10,6 +10,9 @@ RUN mkdir -p /var/cache/apt/archives/partial \
 
 # COPY live/downloads ./downloads
 
+ARG VERSION
+ENV VERSION=${VERSION}
+
 COPY setup.sh .
 RUN /bin/bash setup.sh 
 
