@@ -1,0 +1,45 @@
+# Build each Fabric mod under modding/. GitHub only reads workflows from the
+# repo root, so the per-mod modding/<mod>/.github/workflows/build.yml files are inert here.
+
+name: mods
+on:
+  push:
+    paths:
+      - 'modding/**'
+      - '.github/workflows/mods.yml'
+  pull_request:
+    paths:
+      - 'modding/**'
+      - '.github/workflows/mods.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mod:
+          - wooden-greatsword
+          - fabric-example-mod
+    defaults:
+      run:
+        working-directory: modding/${{ matrix.mod }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.mod }}
+          path: modding/${{ matrix.mod }}/build/libs/
