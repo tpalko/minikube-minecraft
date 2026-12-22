@@ -13,8 +13,12 @@ export ENTRIES=(
   gamemode=${GAMEMODE}
   keep-inventory=${KEEP_INVENTORY}
   level-name="${WORLD_NAME}"
-  server-ip=0.0.0.0
+  server-ip=
+  allow-list=false
   show-coordinates=${SHOW_COORDINATES}
+  server-port=19132
+  online-mode=false
+  default-player-permission-level=${DEFAULT_PLAYER_PERMISSION_LEVEL}
 )
 
 fix_properties

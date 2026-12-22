@@ -24,10 +24,13 @@ spec:
       - name: world 
         persistentVolumeClaim:
           claimName: ${DEPLOYMENT_NAME_BASE}-world
+      # - name: whitelist
+      #   configMap:
+      #     name: ${DEPLOYMENT_NAME_BASE}-whitelist
       containers:
       - name: ${IMAGE}
-        image: ${IMAGE}:${IMAGE_TAG}
-        imagePullPolicy: Never        
+        image: 192.168.1.2:5000/${IMAGE}:${IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
         envFrom:
         - configMapRef:
             name: ${DEPLOYMENT_NAME_BASE}
@@ -38,6 +41,9 @@ spec:
           name: backups 
         - mountPath: "${WORLD_BASE}/${WORLD_NAME}"
           name: world     
+        # - mountPath: /opt/minecraft/whitelist.json
+        #   name: whitelist
+        #   subPath: whitelist.json
         ports:
         - containerPort: 25565
           name: default 
@@ -52,11 +58,13 @@ metadata:
   #   kubernetes.io/minikube-addons-endpoint: ingress
 spec:
   type: NodePort
-  ports:
+  ports:    
     - name: default
+      nodePort: ${NODEPORT_SERVER_PORT}
       port: 25565
       targetPort: default
     - name: mcrcon
+      nodePort: ${NODEPORT_RCON_PORT}
       port: 25575
       targetPort: mcrcon
   selector:

@@ -29,7 +29,7 @@ function rcon {
 
 function work_folder_for_archive() {
   ARCHIVE="$1"
-  [[ ${ARCHIVE} =~ [\.\]?/(.+)".tar.gz" ]] && echo ${TMP_FOLDER}/${BASH_REMATCH[1]}
+  [[ ${ARCHIVE} =~ [\.]?/(.+)".tar.gz" ]] && echo ${TMP_FOLDER}/${BASH_REMATCH[1]}
 }
 
 function compare_files() {

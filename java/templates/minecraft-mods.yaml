@@ -1,3 +1,47 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: minecraft-server-java-26.2-gribby-b-day
+data:
+  ACTIVATE_CHEATS: "true"
+  ALLOW_CHEATS: "true"
+  ALLOW_FLIGHT: "true"
+  BACKUP_PERIOD_MIN: "15"
+  DEBUG: "true"
+  DIFFICULTY: normal
+  ENFORCE_SECURE_PROFILE: "false"
+  GAMEMODE: survival
+  IMAGE: minecraft-server-java
+  KEEP_INVENTORY: "true"
+  MOTD: gribby-b-day-26.2
+  NAMESPACE: minecraft
+  ONLINE_MODE: "false"
+  PVP: "false"
+  RCON_PORT: "25575"
+  SERVER_PORT: "25565"
+  SHOW_COORDINATES: "true"
+  TYPE: java  
+  VAGRANT_HOME: /media/floor/development/projects/platform/k3s
+  VERSION: "26.2"
+  VOLUME_BASE_DOCKER: /media/floor/development/projects/minecraft/java/live/volumes
+  VOLUME_BASE_K3S: /home/vagrant/minecraft/java/volumes
+  VOLUME_BASE_MINIKUBE: /home/docker/minecraft/java/volumes
+  VOLUME_BASE_RKE: /media/longhorn/rke-frank
+  VOLUME_HOST_BASE_K3S: /media/floor/development/projects/platform/k3s/minecraft/java/volumes
+  WORLD_BASE: /opt/minecraft/server
+  WORLD_NAME: gribby-b-day
+---
+kind: Secret
+apiVersion: v1
+type: Opaque
+metadata:
+  annotations:
+  labels:
+  name: grafana
+data:
+  RCON_PASSWORD: billybub
+  USERNAMES: legendragon88:GrahamKill3r:ScareBl0x
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,6 +58,10 @@ spec:
       labels:
         app: ${DEPLOYMENT_NAME_BASE}
     spec:
+      securityContext:
+        runAsUser: ${CONTAINER_USER_ID}
+        runAsGroup: ${CONTAINER_GROUP_ID}
+        fsGroup: 1000
       volumes:
       - name: log
         persistentVolumeClaim:
@@ -29,11 +77,25 @@ spec:
           claimName: ${DEPLOYMENT_NAME_BASE}-mods
       containers:
       - name: ${IMAGE}
-        image: ${IMAGE}:${IMAGE_TAG}
-        imagePullPolicy: Never        
+        image: 192.168.1.2:5000/${IMAGE}:${IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}        
         envFrom:
         - configMapRef:
             name: ${DEPLOYMENT_NAME_BASE}
+        # livenessProbe:
+        #   httpGet:
+        #     path: /
+        #     port: 25565
+        #   initialDelaySeconds: 75
+        #   periodSeconds: 30
+        #   failureThreshold: 3
+        # readinessProbe:
+        #   httpGet:
+        #     path: /
+        #     port: 25565
+        #   initialDelaySeconds: 60
+        #   periodSeconds: 5
+        #   successThreshold: 1
         volumeMounts:
         - mountPath: /opt/minecraft/log
           name: log
@@ -57,11 +119,13 @@ metadata:
   #   kubernetes.io/minikube-addons-endpoint: ingress
 spec:
   type: NodePort
-  ports:
+  ports:    
     - name: default
+      nodePort: ${NODEPORT_SERVER_PORT}
       port: 25565
       targetPort: default
     - name: mcrcon
+      nodePort: ${NODEPORT_RCON_PORT}
       port: 25575
       targetPort: mcrcon
   selector:

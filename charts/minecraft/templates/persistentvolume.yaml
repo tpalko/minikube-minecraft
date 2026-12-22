@@ -1,0 +1,43 @@
+{{- if ne .Values.platform.selected "rke" -}}
+{{- range $volume := .Values.volumes }}
+{{- if or (ne $volume.name "mods") $.Values.mods.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolume 
+metadata:
+  name: {{ include "minecraft.fullname" $ -}}-{{- $volume.name }}
+spec:
+  capacity: 
+    storage: {{ $volume.size }}
+  volumeMode: Filesystem 
+  accessModes: 
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ $volume.storageClass | default "local-path" }}
+  local:
+    path: {{ printf "%s/%s" (include "minecraft.pv_local_path" (dict "root" $ "storageClass" $volume.storageClass)) $volume.name | quote }}    
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: storage
+          operator: In 
+          values:
+          - external
+---
+apiVersion: v1
+kind: PersistentVolumeClaim 
+metadata:
+  name: {{ include "minecraft.fullname" $ -}}-{{- $volume.name }}
+spec:
+  accessModes: 
+    - ReadWriteOnce
+  volumeName: {{ include "minecraft.fullname" $ -}}-{{- $volume.name }}
+  storageClassName: {{ $volume.storageClass | default "local-path" }}
+  resources:
+    requests:
+      storage: {{ $volume.size }}
+
+{{- end }}
+{{- end }}
+{{- end }}

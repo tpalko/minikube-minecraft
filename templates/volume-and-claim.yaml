@@ -9,24 +9,25 @@ spec:
   accessModes: 
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Delete 
-  storageClassName: standard 
+  storageClassName: local-path 
   local:
     path: ${VERSIONED_VOLUME_BASE}/${VOLUME_TYPE}
   nodeAffinity:
     required:
       nodeSelectorTerms:
       - matchExpressions:
-        - key: kubernetes.io/hostname 
+        - key: storage
           operator: In 
           values:
-          - minikube
----          
+          - external
+---
 apiVersion: v1
 kind: PersistentVolumeClaim 
 metadata:
   name: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
 spec:
   volumeName: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
+  storageClassName: local-path
   accessModes: 
     - ReadWriteOnce
   resources:

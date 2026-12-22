@@ -31,9 +31,14 @@
             "hash": "15c777e2cfe0556eef19aab534b186c0c6f277e1"
         },
         {
+            "type": "mojang",
+            "version": "1.20.1",
+            "hash": "84194a2f286ef7c14ed7ce0090dba59902951553"
+        },
+        {
             "type": "forge",
             "version": "1.20.1",
-            "versionset": "1.20.1-47.1.106"
+            "versionset": "1.20.1-47.4.10"
         },
         {
             "type": "mojang",
@@ -49,6 +54,39 @@
             "type": "mojang",
             "version": "1.20.6",
             "hash": "145ff0858209bcfc164859ba735d4199aafa1eea"
+        },
+        {
+            "type": "mojang",
+            "version": "1.21.1",
+            "hash": "59353fb40c36d304f2035d51e7d6e6baa98dc05c",
+            "image_tag": "1.21.1-2026.12.14.7206"
+        },
+        {
+            "type": "paper",
+            "version": "1.21.1",
+            "url": "https://fill-data.papermc.io/v1/objects/39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9/paper-1.21.1-133.jar"
+        },
+        {
+            "type": "mojang",
+            "version": "1.21.8",
+            "hash": "6bce4ef400e4efaa63a13d5e6f6b500be969ef81"
+        },
+        {
+            "type": "mojang",
+            "version": "26.2",
+            "hash": "823e2250d24b3ddac457a60c92a6a941943fcd6a"
+        },
+        {
+            "type": "mojang",
+            "version": "26.3",
+            "hash": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+            "image_tag": "26.3-2026.12.14.5192"
+        },
+        {
+            "type": "mojang",
+            "version": "26.4.1",
+            "url": "https://piston-data.mojang.com/v1/objects/20079a472e74225dc17f924ae69eb7710b372f58/server.jar",
+            "image_tag": "26.4.1-2026.12.20.3846"
         }
     ]
 }

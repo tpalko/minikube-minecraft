@@ -6,6 +6,13 @@
 
 set -e 
 
+# echo "Sourcing common from setup.sh"
+# . common 
+
+function version_gte() {
+    [ "$1" = "$(printf '%s\n%s' "$1" "$2" | sort -V | tail -n1)" ]
+}
+
 mkdir -vp {downloads,server}
 
 # if [[ ! -f downloads/version.html ]]; then 
@@ -28,7 +35,12 @@ mkdir -vp {downloads,server}
 # https://minecraft.azureedge.net/bin-linux/bedrock-server-1.19.62.01.zip
 # 9/16/24: https://minecraft.azureedge.net/bin-linux/bedrock-server-1.21.23.01.zip
 # URL=$(grep -o 'https://minecraft.azureedge.net/bin-linux/[^"]*' downloads/version.html)
+
 URL=https://minecraft.azureedge.net/bin-linux/bedrock-server-${VERSION}.zip
+
+if version_gte "$VERSION" "1.26.33.2"; then 
+  URL=https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${VERSION}.zip
+fi 
 
 echo "URL: ${URL}" \
     && FILE=$(echo "$URL" | sed 's#.*/##')

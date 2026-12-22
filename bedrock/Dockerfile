@@ -14,6 +14,8 @@ ARG VERSION
 ENV VERSION=${VERSION}
 
 COPY setup.sh .
+# COPY common .
+
 RUN /bin/bash setup.sh 
 
 COPY start.sh .

@@ -4,24 +4,28 @@
 
 schedule_backup
 
-(sleep 60 && make_operators) &
+(sleep 120 && make_operators) &
 
 export ENTRIES=(
-  rcon.port=25575
-  rcon.password=${RCON_PASSWORD}
-  enable-rcon=true
   activate-cheats=${ACTIVATE_CHEATS}
   allow-cheats=${ALLOW_CHEATS}
   allow-flight=${ALLOW_FLIGHT}
-  gamemode=${GAMEMODE}
   difficulty=${DIFFICULTY}
-  motd=${MOTD}
+  debug=${DEBUG}
+  enable-rcon=true
+  enforce-secure-profile=${ENFORCE_SECURE_PROFILE}
+  gamemode=${GAMEMODE}  
   keep-inventory=${KEEP_INVENTORY}
   level-name=${WORLD_NAME}
-  debug=${DEBUG}
-  server-ip=0.0.0.0
+  motd=${MOTD}
+  online-mode=${ONLINE_MODE}
+  pvp=${PVP}
+  rcon.port=25575
+  rcon.password=${RCON_PASSWORD}
+  server-ip=
+  server-port=25565
   show-coordinates=${SHOW_COORDINATES}
-  enforce-secure-profile=${ENFORCE_SECURE_PROFILE}
+  white-list=false
 )
 
 cd ${HOME}/server
@@ -58,7 +62,7 @@ if [[ ${MODS} = "on" ]]; then
   ./run.sh 
 else 
   # JAVA_CMD="java -cp \"./*:./patch/*\" ${JAVA_CONF} -Djavax.net.ssl.trustStorePassword=changeit -Xmx1024M -Xms1024M -jar server.jar"
-  java -cp "./*:./patch/*" ${JAVA_CONF} -Djavax.net.ssl.trustStorePassword=changeit -Xmx${XMX_MAX_MEMORY} -Xms${XMS_INITIAL_MEMORY} -jar server.jar
+  java -cp "./*:./patch/*" ${JAVA_CONF} -javaagent:/opt/otel/opentelemetry-javaagent.jar -Djavax.net.ssl.trustStorePassword=changeit -Xmx${XMX_MAX_MEMORY} -Xms${XMS_INITIAL_MEMORY} -jar server.jar
   # echo ${JAVA_CMD}
   # ${JAVA_CMD}
 fi 

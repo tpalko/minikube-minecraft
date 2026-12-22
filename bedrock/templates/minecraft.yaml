@@ -26,8 +26,8 @@ spec:
           claimName: ${DEPLOYMENT_NAME_BASE}-world
       containers:
       - name: ${IMAGE}
-        image: ${IMAGE}:${IMAGE_TAG}
-        imagePullPolicy: Never        
+        image: 192.168.1.2:5000/${IMAGE}:${IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}        
         envFrom:
         - configMapRef:
             name: ${DEPLOYMENT_NAME_BASE}
@@ -41,6 +41,10 @@ spec:
         ports:
         - containerPort: 19132
           name: default 
+          protocol: TCP 
+        - containerPort: 19132 
+          name: default-udp 
+          protocol: UDP 
 ---
 apiVersion: v1
 kind: Service
@@ -51,9 +55,10 @@ metadata:
 spec:
   type: NodePort
   ports:
-    - name: default
+    - name: default-udp
+      nodePort: ${NODEPORT_UDP_SERVER_PORT}
       port: 19132
-      targetPort: default
+      targetPort: default-udp
       protocol: UDP
   selector:
     app: ${DEPLOYMENT_NAME_BASE}
@@ -68,6 +73,7 @@ spec:
   type: NodePort
   ports:
     - name: default
+      nodePort: ${NODEPORT_SERVER_PORT}
       port: 19132
       targetPort: default
       protocol: TCP

@@ -1,0 +1,27 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ include "minecraft.fullname" . }}
+data:
+  {{- range $key, $value := .Values.env }}
+  {{ $key }}: {{ $value | quote }}    
+  {{- end }}
+  MOTD: {{ include "minecraft.motd" . | quote }}
+  {{- range .Files.Lines "files/.env" }}  
+  {{ index (splitList "=" .) 0 }}: {{ index (splitList "=" .) 1 | quote }}
+  {{- end }}
+  # {{- $selectedPlatform := lower (toString $.Values.platform.selected) }}
+  # {{- $platform := index .Values.platform $selectedPlatform }}
+  # {{- if $platform }}  
+  # VERSIONED_VOLUME_BASE: {{ printf "%s-%s-%s" $platform.volumeBase $.Values.worldName $.Values.version | quote }}  
+  # {{- if $platform.volumeHostBase }}
+  # VERSIONED_VOLUME_HOST_BASE: {{ printf "%s-%s-%s" $platform.volumeHostBase $.Values.worldName $.Values.version | quote }}
+  # {{- end }}
+  # {{- end }}  
+  {{- $patches := index .Values.patches .Values.env.VERSION }}
+  {{- if $patches }}
+  {{- range $key, $value := $patches.env }}
+  {{ $key }}: {{ $value | quote }}    
+  {{- end }}
+  {{- end }}
+  

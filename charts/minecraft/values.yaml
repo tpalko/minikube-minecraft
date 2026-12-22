@@ -1,0 +1,255 @@
+# Default values for minecraft.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+replicaCount: 1
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repositoryHost: "192.168.1.2:5000"
+  # repository: ""
+  # This sets the pull policy for images.
+  pullPolicy: Always
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# This is to override the chart name.
+nameOverride: ""
+fullnameOverride: ""
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created.
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account.
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template.
+  name: ""
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: NodePort
+  serverNodePort: 25565  
+  rconNodePort: 25575
+  # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
+  # port: 80
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+    # - secretName: chart-example-tls
+    #   hosts:
+    #     - chart-example.local
+
+# -- Expose the service via gateway-api HTTPRoute
+# Requires Gateway API resources and suitable controller installed within the cluster
+# (see: https://gateway-api.sigs.k8s.io/guides/)
+httpRoute:
+  # HTTPRoute enabled.
+  enabled: false
+  # HTTPRoute annotations.
+  annotations: {}
+  # Which Gateways this Route is attached to.
+  parentRefs:
+  - name: gateway
+    sectionName: http
+    # namespace: default
+  # Hostnames matching HTTP header.
+  hostnames:
+  - chart-example.local
+  # List of rules and filters applied.
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /headers
+  #   filters:
+  #   - type: RequestHeaderModifier
+  #     requestHeaderModifier:
+  #       set:
+  #       - name: My-Overwrite-Header
+  #         value: this-is-the-only-value
+  #       remove:
+  #       - User-Agent
+  # - matches:
+  #   - path:
+  #       type: PathPrefix
+  #       value: /echo
+  #     headers:
+  #     - name: version
+  #       value: v2
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  limits:
+    # cpu: 100m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 1Gi
+
+# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+startupProbe:
+  tcpSocket:
+    port: default
+  periodSeconds: 10
+  failureThreshold: 30
+livenessProbe: {}
+  # httpGet:
+  #   path: /
+  #   port: default
+readinessProbe: {}
+  # httpGet:
+  #   path: /
+  #   port: default
+
+# This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes:  
+  - name: log
+    size: 5Gi    
+    storageClass: local-fast
+  - name: world
+    size: 5Gi    
+    storageClass: local-fast
+  - name: backups
+    size: 20Gi    
+    storageClass: local-capacity
+  - name: mods 
+    size: 5Gi 
+    storageClass: local-fast
+
+mods:
+  enabled: false
+
+storageClasses:
+  local-capacity:
+    volumeBase: /mnt/capacity-store
+  local-fast:
+    volumeBase: /mnt/fast-store
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+  # - name: foo
+  #   mountPath: "/etc/foo"
+  #   readOnly: true
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  # ACTIVATE_CHEATS: "true"
+  # ALLOW_CHEATS: "true"
+  # ALLOW_FLIGHT: "true"
+  # BACKUP_PERIOD_MIN: "15"
+  # DEBUG: "true"
+  # DIFFICULTY: normal
+  # ENFORCE_SECURE_PROFILE: "false"
+  GAMEMODE: survival
+  # IMAGE: minecraft-server-java
+  # KEEP_INVENTORY: "true"
+  # ONLINE_MODE: "false"
+  # PVP: "false"
+  # RCON_PORT: "25575"
+  # SERVER_PORT: "25565"
+  # SHOW_COORDINATES: "true"
+  # TYPE: java  
+  # VAGRANT_HOME: /media/floor/development/projects/platform/k3s
+  # WORLD_BASE: /opt/minecraft/server  
+
+edition:
+  selected: java
+  java:
+    image: minecraft-server-java
+    shortName: mc-java
+    ports:
+      default:
+        nodePort: 30565
+        port: 25565
+      mcrcon:
+        nodePort: 31075
+        port: 25575
+  bedrock:
+    image: minecraft-server-bedrock
+    shortName: mc-bedrock
+    ports:
+      gamePort: 19132
+      tcpNodePort: 31532
+      udpNodePort: 32032
+
+# -- volume bases relative to respective platform technology substrate
+# -- these paths are of that substrate (metal, container, or VM)
+platform:
+  selected: k3s
+  docker:
+    version: "1.27.4+docker1"
+    # -- docker volumes from metal to bare container
+    # volumeBase: /media/floor/development/projects/minecraft/java/live/volumes
+  minikube:
+    version: "1.27.4+minikube1"
+    # -- minikube volumes from minikube (bare container) to PVC 
+    # volumeBase: /home/docker/minecraft/java/volumes
+  k3s:
+    version: "1.27.4+k3s1"
+    # -- the concept of a host base originates with k3s - docker is already on metal, minikube is too much of a pain in the ass to source off metal
+    # -- k3s volumes from metal to vagrant VM
+    # volumeHostBase: /mnt/k8s/capacity-store/minecraft/java/volumes
+    # -- and from vagrant VM to PVC
+    # volumeBase: /home/vagrant/minecraft/java/volumes
+  rke:
+    version: "1.27.4+rke2r1"
+    # -- rke volumes from vagrant VM to PVC
+    # volumeBase: /media/longhorn/rke-frank
+
+patches:
+  1.16.5:
+    env:
+      JAVA_CONF: "-Dlog4j2.configurationFile=patch/log4j2112116.xml"

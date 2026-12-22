@@ -90,7 +90,7 @@ if [[ ${K8S} -eq 1 ]]; then
   
   sudo chown -R ${USER}:${USER} _working_temp
   
-  docker cp "_working_temp/${WORLD_NAME}" minikube:${MINIKUBE_WORLD_PATH}
+  podman cp "_working_temp/${WORLD_NAME}" minikube:${MINIKUBE_WORLD_PATH}
   minikube ssh "mv \"${MINIKUBE_WORLD_PATH}/${WORLD_NAME}/*\" ${MINIKUBE_WORLD_PATH}"
 
   rm -rf _working_temp
@@ -103,7 +103,7 @@ else
   
   TARGET=live/world
 
-  CONTAINER_ID=$(docker ps --filter="name=${IMAGE}" -q)
+  CONTAINER_ID=$(podman ps --filter="name=${IMAGE}" -q)
 
   if [[ -n "${CONTAINER_ID}" && ${FORCE} -ne 1 ]]; then 
     echo "A minecraft-server container appears to be running (name=${IMAGE}). It is strongly "

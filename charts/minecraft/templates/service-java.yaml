@@ -1,0 +1,21 @@
+{{- if eq .Values.edition.selected "java"}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "minecraft.fullname_service_hyphen" . }}
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+spec:
+  type: NodePort
+  ports:
+    - name: default
+      nodePort: {{ toString .Values.edition.java.ports.default.nodePort }}
+      port: {{ toString .Values.edition.java.ports.default.port }}
+      targetPort: default
+    - name: mcrcon
+      nodePort: {{ toString .Values.edition.java.ports.mcrcon.nodePort }}
+      port: {{ toString .Values.edition.java.ports.mcrcon.port }}
+      targetPort: mcrcon
+  selector:    
+    {{- include "minecraft.selectorLabels" . | nindent 4 }}
+{{- end }}

@@ -230,6 +230,23 @@ see why latest p8s backup 2023-04-04-19-14 copied to host but isn't on the conta
 * improve performance on backup script.. repeats checking all backups every time
 * fix weird sync issue copying from minikube container / overlaps backup/pruning process.. also recopies everything every time
 
+## 11/29/25
+
+### helm conversion 
+
+various target platform treatments
+
+docker      container on host 
+            - volumes: -v from host 
+            - server file actions: local cp
+minikube    pod on kube container on host
+            - volumes: PV from kube container, manual docker cp between kube container and host
+            - server file actions: docker cp
+k3s / rke2  pod on kube VM on host 
+            - volumes: PV from kube VM, shared folder between kube VM and host
+            - server file actions: local cp
+
+
 ## 3/29/22 
 
 ### The Networking 
@@ -608,6 +625,44 @@ docker run --rm -it minecraft-client:latest /bin/bash
 
 https://linuxize.com/post/how-to-install-minecraft-server-on-debian-9/
 https://www.minecraft.net/en-us/download/server
+
+# Appendix: Ports!
+
+_valid nodeport range: 30000–32767_
+
+| type | base listening port | protocol | nodeport | forwarded to host port | count |
+|---|---|---|---|---|---|
+| java    | 25565 | TCP | 30565 | 25565 | 20 |
+| java    | 25575 | TCP | 31075 | 26075 | 20 |
+| bedrock | 19132 | TCP | 31532 | 19132 | 20 | 
+| bedrock | 19132 | UDP | 32032 | 19132 | 20 | 
+
+## base listening port -> k8s nodeport service 
+
+The service's bound port is exposed from the cluster as a node port via NodePort service. There is a specific range of ports on any given node to which K8s will map: 30000 to 32767.
+
+```
+spec:
+  type: NodePort
+  ports:
+    - name: default
+      nodePort: [30565, 31075, 31532, or 32032]
+      port: [25565, 25575, or 19132 (UDP & TCP)]
+      targetPort: default <-- named container port
+      protocol: UDP
+```
+
+## node port -> host port 
+
+The node's port is forwarded to the host via `forwarded_port` directives (Vagrant).
+
+```
+vm.network "forwarded_port",
+  guest: [30565, 31075, 31532, or 32032],
+  host: [25565, 25575, 19132 (UDP & TCP)],
+  autocorrect: true,
+  id: "port-#host#"
+```
 
 # Appendix: Gotchas
 

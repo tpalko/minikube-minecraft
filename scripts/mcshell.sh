@@ -30,27 +30,27 @@ function do_thing() {
 
   case ${TARGET_PLATFORM} in 
     minikube)   case ${ACTION} in 
-                  locate) CMD="kubectl logs -l app=${MATCH} --tail=-1"
+                  locate) CMD="kubectl -n minecraft logs -l app=${MATCH} --tail=-1"
                           echo ${CMD}
                           ${CMD} | grep -Ei "${LOCATE_PLAYER_GREP}"
                           ;;
-                  shell)  kubectl exec -it $(kubectl get pod -l "app=${MATCH}" -o name | head -n 1) -- /bin/bash 
+                  shell)  kubectl -n minecraft exec -it $(kubectl -n minecraft get pod -l "app=${MATCH}" -o name | head -n 1) -- /bin/bash 
                           ;;
-                  logs)   kubectl logs -l "app=${MATCH}" -f
+                  logs)   kubectl -n minecraft logs -l "app=${MATCH}" -f
                           ;;
                 esac 
                 ;;
-    docker)     CONTAINER=$(docker ps --filter="name=${MATCH}" --filter="status=running" -q)
+    docker)     CONTAINER=$(podman ps --filter="name=${MATCH}" --filter="status=running" -q)
                 if [[ -z "${CONTAINER}" ]]; then 
                   echo "No container matching ${MATCH} for ${TARGET_PLATFORM} platform"
                   exit 1
                 fi 
                 case ${ACTION} in 
-                  locate) docker logs -f ${CONTAINER} | grep -Ei "${LOCATE_PLAYER_GREP}"
+                  locate) podman logs -f ${CONTAINER} | grep -Ei "${LOCATE_PLAYER_GREP}"
                           ;;
-                  shell)  docker exec -itu 0 ${CONTAINER} /bin/bash 
+                  shell)  podman exec -itu 0 ${CONTAINER} /bin/bash 
                           ;;
-                  logs)   docker logs -f ${CONTAINER}
+                  logs)   podman logs -f ${CONTAINER}
                           ;;
                 esac 
                 ;;

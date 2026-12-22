@@ -1,0 +1,14 @@
+{{- if and (eq .Values.platform.selected "rke") (eq .Values.longhorn.volumeType "block") -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: ${VOLUME_SIZE}
+{{- end -}}

@@ -1,7 +1,7 @@
 #!/bin/bash 
 
-for NETWORK in $(docker network ls -q); do 
-  NETWORKJ=$(docker network inspect ${NETWORK})
+for NETWORK in $(podman network ls -q); do 
+  NETWORKJ=$(podman network inspect ${NETWORK})
   NAME=$(echo "${NETWORKJ}" | jq -r ".[] | .Name")
   DRIVER=$(echo "${NETWORKJ}" | jq -r ".[] | .Driver")
   CONFIG=$(echo "${NETWORKJ}" | jq -r ".[] | .IPAM.Config")

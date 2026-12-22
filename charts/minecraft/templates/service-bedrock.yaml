@@ -1,0 +1,37 @@
+{{- if eq .Values.edition.selected "bedrock"}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "minecraft.fullname_service_hyphen" . }}-udp
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}  
+    # kubernetes.io/minikube-addons-endpoint: ingress
+spec:
+  type: NodePort
+  ports:
+    - name: default-udp
+      nodePort: {{ .Values.edition.bedrock.ports.udpNodePort }}
+      port: {{ .Values.edition.bedrock.ports.gamePort }}
+      targetPort: default-udp
+      protocol: UDP
+  selector:    
+    {{- include "minecraft.selectorLabels" . | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "minecraft.fullname_service_hyphen" . }}-tcp
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}  
+    # kubernetes.io/minikube-addons-endpoint: ingress
+spec:
+  type: NodePort
+  ports:
+    - name: default
+      nodePort: {{ .Values.edition.bedrock.ports.tcpNodePort }}
+      port: {{ .Values.edition.bedrock.ports.gamePort }}
+      targetPort: default
+      protocol: TCP
+  selector:    
+    {{- include "minecraft.selectorLabels" . | nindent 4 }}
+{{- end }}

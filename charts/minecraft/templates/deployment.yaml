@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "minecraft.fullname" . }}
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "minecraft.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "minecraft.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "minecraft.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: {{ include "minecraft.repository" . }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "minecraft.fullname" . }}
+            - secretRef:
+                name: {{ include "minecraft.fullname" . }}
+          ports:
+          {{- if eq .Values.edition.selected "java" }}
+            - containerPort: {{ .Values.edition.java.ports.default.port }}
+              name: default 
+              protocol: TCP
+            - containerPort: {{ .Values.edition.java.ports.mcrcon.port }}
+              name: mcrcon
+              protocol: TCP
+          {{- else if eq .Values.edition.selected "bedrock" }}
+            - name: default
+              containerPort: {{ .Values.edition.bedrock.ports.gamePort }}
+              protocol: TCP
+            - name: default-udp
+              containerPort: {{ .Values.edition.bedrock.ports.gamePort }}
+              protocol: UDP
+          {{- end }}
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - mountPath: /opt/minecraft/log
+              name: log
+            - mountPath: /opt/minecraft/backups
+              name: backups 
+            - mountPath: {{ include "minecraft.world_mount_path" . }}
+              name: world     
+            # - mountPath: /opt/minecraft/whitelist.json
+            #   name: whitelist
+            #   subPath: whitelist.json
+      volumes:
+        - name: log
+          persistentVolumeClaim:
+            claimName: {{ include "minecraft.fullname" . }}-log
+        - name: backups 
+          persistentVolumeClaim:
+            claimName: {{ include "minecraft.fullname" . }}-backups
+        - name: world 
+          persistentVolumeClaim:
+            claimName: {{ include "minecraft.fullname" . }}-world
+        # - name: whitelist
+        #   configMap:
+        #     name: {{ include "minecraft.fullname" . }}-whitelist
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

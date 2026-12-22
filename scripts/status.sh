@@ -34,7 +34,7 @@ for VERSION in ${VERSION_ARRAY[@]}; do
                 ;;
   esac 
 
-  CONTAINER=$(docker ps --filter="name=${MATCH}" --filter="status=running" -q)
+  CONTAINER=$(podman ps --filter="name=${MATCH}" --filter="status=running" -q)
 
   echo ${VERSION} ${CONTAINER}
 

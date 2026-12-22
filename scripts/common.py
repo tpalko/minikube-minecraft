@@ -20,6 +20,21 @@ def version_array():
 def print_version_array():
     print(version_array())
 
+def update_version_image_tag(image_type, image_version, image_tag):
+    with open('.versions', 'r') as f:
+        versions = json.loads(f.read())
+    
+    version = [ v for v in versions['versions'] if v['type'] == image_type and v['version'] == image_version ]
+
+    if len(version) != 1:
+        raise Exception(f'Version block lookup for type {image_type} and version {image_version} returned {len(version)} matches')
+
+    version = version[0]
+    version['image_tag'] = image_tag 
+
+    with open('.versions', 'wb') as f:
+        f.write(json.dumps(versions, indent=4).encode('utf-8'))
+
 def print_menu():
     
     worlds = world_array().split('\n')
@@ -51,7 +66,8 @@ if __name__ == "__main__":
         'print_world_array': print_world_array,
         'print_version_array': print_version_array,
         'print_menu': print_menu,
-        'select_menu': select_menu
+        'select_menu': select_menu,
+        'update_version_image_tag': update_version_image_tag
     }
 
     fn = sys.argv[1]

@@ -1,0 +1,34 @@
+{{- if and eq .Values.platform.name "rke" eq .Values.longhorn.volumeType "csi" -}}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
+spec:
+  capacity:
+    storage: ${VOLUME_SIZE}
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: longhorn
+  csi:
+    driver: driver.longhorn.io
+    fsType: ext4
+    volumeAttributes:
+      numberOfReplicas: '3'
+      staleReplicaTimeout: '2880'
+    volumeHandle: existing-longhorn-volume
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: ${VOLUME_SIZE}
+  volumeName: ${DEPLOYMENT_NAME_BASE}-${VOLUME_TYPE}
+{{- end -}}

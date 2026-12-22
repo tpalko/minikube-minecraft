@@ -2,25 +2,37 @@
 
 # set -e 
 
-case $1 in 
-  start|stop)   ACTION=$1
-                ;;
-  *)            echo "Usage: $0 start|stop"
-                exit 1
-                ;;
-esac 
+DOCKER_CMD=$(which podman || which docker)
+PLATFORM=k3s
 
-MINIKUBE_IP=$(minikube ip)
-MINIKUBE_INTERFACE=br-$(docker network ls --filter="name=minikube" -q)
+while [[ $# -gt 0 ]]; do 
+  case $1 in 
+    start|stop)   ACTION=$1
+                  shift 
+                  ;;
+    -p)           PLATFORM=$2
+                  shift; shift 
+                  ;;
+    *)            echo "Usage: $0 start|stop"
+                  exit 1
+                  ;;
+  esac 
+done 
+
+if [[ $PLATFORM = minikube ]]; then 
+  MINIKUBE_IP=$(minikube ip)
+  MINIKUBE_INTERFACE=br-$($DOCKER_CMD network ls --filter="name=minikube" -q)
+fi 
+
 NETWORK=host
 NAME=minecraft-proxy
-EXISTING_PROXY_CONTAINER=$(docker ps --filter="name=${NAME}" -q)
-DEAD_CONTAINER=$(docker ps -qa --filter="name=${NAME}")
+EXISTING_PROXY_CONTAINER=$($DOCKER_CMD ps --filter="name=${NAME}" -q)
+DEAD_CONTAINER=$($DOCKER_CMD ps -qa --filter="name=${NAME}")
 INTERACTIVE=${INTERACTIVE:=0}
 
 function find_host_for_version() {
 
-  POD_NAME=$(kubectl get pod -o name | grep ${IMAGE}-${VERSION}-${WORLD_NAME})
+  POD_NAME=$(kubectl -n minecraft get pod -o name | grep ${IMAGE}-${VERSION}-${WORLD_NAME})
   NEW_HOST=""
 
   if [[ -z "${POD_NAME}" ]]; then 
@@ -28,20 +40,20 @@ function find_host_for_version() {
     return 2
   fi 
   
-  NEW_HOST=$(kubectl get ${POD_NAME} -o json | jq -r ".status.podIP")
+  NEW_HOST=$(kubectl -n minecraft get ${POD_NAME} -o json | jq -r ".status.podIP")
   
   #HOST_CONTAINER_FILTER="^k8s_POD_${IMAGE}-${VERSION}-[a-f0-9]{9,10}-[a-z0-9]{5}_"
-  #DOCKER_CONTAINER_ID=$(docker ps --filter="name=${HOST_CONTAINER_FILTER}" -q)
+  #DOCKER_CONTAINER_ID=$($DOCKER_CMD ps --filter="name=${HOST_CONTAINER_FILTER}" -q)
 
   #if [[ -z "${DOCKER_CONTAINER_ID}" ]]; then 
   #  echo "No running container found for ${HOST_CONTAINER_FILTER}"
-  #  #docker ps
+  #  #$DOCKER_CMD ps
   #  return 1 
   #else
   #  echo "Running container: ${HOST_CONTAINER_FILTER}"
   #fi 
 
-  #NEW_HOST=$(docker inspect $(docker ps --filter="name=${HOST_CONTAINER_FILTER}" -q) | jq -r ".[] | .NetworkSettings | .Networks | .bridge | .IPAddress")
+  #NEW_HOST=$($DOCKER_CMD inspect $($DOCKER_CMD ps --filter="name=${HOST_CONTAINER_FILTER}" -q) | jq -r ".[] | .NetworkSettings | .Networks | .bridge | .IPAddress")
   
   if [[ -z "${NEW_HOST}" || "${NEW_HOST}" = "null" ]]; then 
     echo "No IP address found for ${IMAGE}-${VERSION}-${WORLD_NAME}"
@@ -107,13 +119,13 @@ function scrape_hosts() {
 }
 
 # source minikube env 
-. ../scripts/minikube-env.sh 
+[[ $PLATFORM = minikube ]] && . ../scripts/minikube-env.sh || echo "not sourcing minikube-env (PLATFORM=$PLATFORM)"
 
 scrape_hosts ../java
 scrape_hosts ../bedrock
 
 # clear minikube env 
-. ../scripts/minikube-env-deactivate.sh 
+[[ $PLATFORM = minikube ]] && . ../scripts/minikube-env-deactivate.sh || echo "not deactivating minikube-env (PLATFORM=$PLATFORM)"
 
 if [[ ${#java_HOSTS[@]} -eq 0 && ${#bedrock_HOSTS[@]} -eq 0 ]]; then 
   echo "Neither Java nor Bedrock appears to have any hosts."
@@ -136,7 +148,7 @@ function confirm() {
   fi 
 }
  
-[[ -z "${MINIKUBE_IP}" || "${MINIKUBE_INTERFACE}" = "br-" ]] \
+[[ $PLATFORM = minikube && (-z "${MINIKUBE_IP}" || "${MINIKUBE_INTERFACE}" = "br-") ]] \
   && echo "minikube IP or interface could not be identified. please exit any minikube docker environment" && exit 1
 
 function clear_routes() {
@@ -165,23 +177,23 @@ function add_route() {
     sudo ${NEW_ROUTE} \
       || (
           [[ $? -eq 127 ]] \
-          && echo "mayhaps not privileged?" \
-          || echo "mayhaps the route is already in place.." 
+          && echo "mayhaps thou unprivileged?" \
+          || echo "mayhaps thy route heretofore be in place?" 
       )
   done 
 }
 
 function remove_container() {
   if [[ "${REPLACE}" = "y" ]]; then 
-    DOCKER_STOP_CMD="docker stop ${NAME}"
-    DOCKER_REMOVE_CMD="docker rm ${NAME}"
+    DOCKER_STOP_CMD="$DOCKER_CMD stop ${NAME}"
+    DOCKER_REMOVE_CMD="$DOCKER_CMD rm ${NAME}"
     echo "Removing ${NAME}"
     ${DOCKER_STOP_CMD} && (${DOCKER_REMOVE_CMD} 2>/dev/null || true)
   fi 
 }
 
 function build_image() {
-  DOCKER_BUILD_CMD="docker build --network ${NETWORK} -t minecraft-proxy:latest ."  
+  DOCKER_BUILD_CMD="$DOCKER_CMD build --network ${NETWORK} -t minecraft-proxy:latest ."  
   echo "Building new image.."
   ${DOCKER_BUILD_CMD}
 }
@@ -196,14 +208,14 @@ function run_container() {
   # -p ${MINECRAFT_PROXY_RCON_PORT}:${MINECRAFT_PROXY_RCON_PORT} \
   if [[ -z "${EXISTING_PROXY_CONTAINER}" && -n "${DEAD_CONTAINER}" ]]; then 
     echo "Removing dead container.."
-    docker rm ${NAME}
+    $DOCKER_CMD rm ${NAME}
   fi 
   
   JAVA_HOST_STRING="$(echo ${java_VERSION_HOST_PAIRS[@]})"
   BEDROCK_HOST_STRING="$(echo ${bedrock_VERSION_HOST_PAIRS[@]})"
 
   # JAVA_HOST_STRING="$(echo ${JAVA_HOSTS[@]})"
-  DOCKER_RUN_CMD="docker run -d --env-file .env \
+  DOCKER_RUN_CMD="$DOCKER_CMD run -d --env-file .env \
     -e JAVA_VERSION_HOST_PAIRS=${JAVA_HOST_STRING// /:} \
     -e BEDROCK_VERSION_HOST_PAIRS=${BEDROCK_HOST_STRING// /:} \
     -p 25565:25565 \

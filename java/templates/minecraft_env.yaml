@@ -1,6 +1,6 @@
 kind: ConfigMap
 apiVersion: v1
 metadata:
-  name: ${IMAGE}-${VERSION}-${WORLD_NAME}
+  name: ${DEPLOYMENT_NAME_BASE}
 data:
 ${ENV_CONTENTS}

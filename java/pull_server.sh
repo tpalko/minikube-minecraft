@@ -6,16 +6,21 @@ if [[ -n "${HASH}" ]]; then
     echo "Have hash ${HASH}"
     URL=https://launcher.mojang.com/v1/objects/${HASH}/server.jar
     echo "Pulling server from ${URL}"
-    curl -vvv -o server.jar ${URL}
+    curl -o server.jar ${URL}
     java -jar server.jar ${JAR_OPTS} || echo "eula needs a fixin, that's ok"
 elif [[ -n "${VERSIONSET}" ]]; then 
     echo "Have version set ${VERSIONSET}"
-    URL=https://maven.neoforged.net/releases/net/neoforged/forge/${VERSIONSET}/forge-${VERSIONSET}-installer.jar
-    # URL=https://maven.minecraftforge.net/net/minecraftforge/forge/${VERSIONSET}/forge-${VERSIONSET}-installer.jar
+    URL=https://maven.minecraftforge.net/net/minecraftforge/forge/${VERSIONSET}/forge-${VERSIONSET}-installer.jar
+    # https://maven.minecraftforge.net/net/minecraftforge/forge/${VERSIONSET}/forge-${VERSIONSET}-installer.jar
+    # https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-installer.jar
     echo "Pulling server from ${URL}"
-    curl -vvv -o server.jar ${URL}
+    curl -o server.jar ${URL}
     java -jar server.jar --installServer
     ./run.sh || echo "eula needs a fixin, that's ok"
+elif [[ -n "${URL}" ]]; then 
+    echo "Have URL ${URL}"
+    curl -o server.jar ${URL}
+    java -jar server.jar ${JAR_OPTS} || echo "eula needs a fixin, that's ok"
 else 
     echo "One of HASH or VERSIONSET must be set"
     exit 1 
@@ -23,6 +28,10 @@ fi
 
 sed -i "s/eula=false/eula=true/" eula.txt
 
+## -- 26.2
+# https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+# -- 1.20.1
+# https://piston-data.mojang.com/v1/objects/84194a2f286ef7c14ed7ce0090dba59902951553/server.jar
 ## -- DEPRECATED: please see java/envmanager + java/.jenv
 # -- 1.20
 #RUN wget https://piston-data.mojang.com/v1/objects/15c777e2cfe0556eef19aab534b186c0c6f277e1/server.jar
