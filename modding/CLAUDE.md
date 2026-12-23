@@ -32,10 +32,10 @@ Decision: Fabric server + **Polymer** (registers a server item, maps it to a van
 
 ## Status (updated as we go)
 - Done: approach chosen (Fabric + Polymer, server-side only); versions confirmed.
-- In progress: mod spec. README restructured per item (Damage, Tiers, Attack Speed, Cooldown, Durability & Repair, Enchantments, Targets, World Effects, Obtaining, Abilities, Appearance) with inline `> Q:` / `A:` prompts; user filling in.
+- In progress: mod spec. README per-item sections answered (2026-12-22). Open follow-ups: attack speed scale, AoE friendly fire, recipe/text mismatches (hammer, crossbow, flash sword, Thor's axe grid missing), crossbow load-vs-fire control, wither bow shift-left-click detectability, lava/fireball vs "no world effects", fang counts (500 / radius 50), lightning-bit feedback loop.
 - Next: Fabric 26.4.1 dev server with fabric-api + polymer; rename template package/modid; implement per spec.
 - Open questions / blockers:
   - Which vanilla base item.
   - Which behaviors need code vs components.
   - Polymer autohost through the k3s service.
-- Last updated: 2026-12-21
+- Last updated: 2026-12-22
