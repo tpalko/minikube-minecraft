@@ -768,6 +768,7 @@ export IMAGE_TAG=$(lookup_version_image_tag)
 
 BASE_JAVA_GAME_PORT=25565
 BASE_JAVA_RCON_PORT=25575
+# -- setting this at 30565 provides headspace of 2203 simultaneous servers (32767 - 30565 + 1 inclusive)
 BASE_JAVA_GAME_NODEPORT_PORT=30565
 BASE_JAVA_RCON_NODEPORT_PORT=31075
 BASE_BEDROCK_PORT=19132

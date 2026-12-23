@@ -10,6 +10,7 @@ data:
   {{- range .Files.Lines "files/.env" }}  
   {{ index (splitList "=" .) 0 }}: {{ index (splitList "=" .) 1 | quote }}
   {{- end }}
+  OTEL_RESOURCE_ATTRIBUTES: {{ printf "service.instance.id=%s" (include "minecraft.motd" .) | quote }}
   # {{- $selectedPlatform := lower (toString $.Values.platform.selected) }}
   # {{- $platform := index .Values.platform $selectedPlatform }}
   # {{- if $platform }}  

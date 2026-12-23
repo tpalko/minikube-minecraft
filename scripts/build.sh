@@ -99,7 +99,7 @@ for VERSION_WORLD in ${VERSION_ARRAY[@]}; do
   [[ ${MODS} = on ]] && BUILD_TAG=${BUILD_TAG}m
 
   BUILD_TAG_DATESTAMP=$(date +%Y.%m.%d)
-  BUILD_TAG_SECONDS=$(($(date -u +%s) - $(date -u -d "00:00:00-00:00" +%s)))
+  BUILD_TAG_SECONDS=$(( ($(date -u +%s) - $(date -u -d "00:00:00-00:00" +%s)) % 86400 ))
   FULL_TAG=${BUILD_TAG}-${BUILD_TAG_DATESTAMP}.${BUILD_TAG_SECONDS}
   BUILD_TARGET=192.168.1.2:5000/${IMAGE}:${FULL_TAG}
 
