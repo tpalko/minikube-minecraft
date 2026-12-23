@@ -194,7 +194,7 @@ wood
 
 > **Q (follow-up):** "wood" for every tier, or each tier repairs with its own material (e.g., cobblestone, iron, gold, diamond, netherite)?
 
-> A:
+> A:each tier repairs with its own ore
 
 #### Enchantments
 any
@@ -232,11 +232,11 @@ Smash the ground with every hit
 
 > **Q (follow-up):** Parry: hold right-click (like a shield) or a short timing window? (Projectiles + melee answered.)
 
-> A:
+> A:shield for as log as the player wants projectiles and melee and it slows them down while parrying
 
 > **Q (follow-up):** Smash: how much damage does it deal to things in the 15x15? With no attack cooldown that is a spammable huge area attack. Intended?
 
-> A:
+> A:it now has a cooldown of 5 seconds it deals 10 hearts
 
 #### Appearance 
 A wider version of a regular wooden sword
@@ -250,7 +250,7 @@ ULTRA SMASH does 16 damage
 
 > **Q (follow-up):** 13 / 16 is for which tier? Damage for the other tiers?
 
-> A:
+> A:wooden=7 hearts stone=8 hearts iron=9 hearts gold=9 hearts diamond=9 hearts netherite=10 hearts
 
 #### Tiers
 Wood, stone, iron, gold, diamond, netherite.
@@ -288,7 +288,7 @@ nothing
 
 > **Q (follow-up):** Description says logs across the top; the grid says "ore block". Is that raw ore or a storage block (block of iron)? What goes on top for the wood and stone tiers?
 
-> A:
+> A:it is 2 wooden sticks going straight up in middle any ore block across
 
 #### Abilities
 Right click to ULTRA SMASH
@@ -318,7 +318,7 @@ The title is all uppercase
 
 > **Q (follow-up):** "How fast and the damage can stack": what does that mean in numbers? (e.g., faster arrow = more damage, or each hit on the same target adds damage)
 
-> A:
+> A:each arrow does 4 hearts and the next one does double as many hearts. more arrows at a time = more damage
 
 #### Tiers
 one, the O.G one
@@ -353,11 +353,11 @@ A crossbow but redstone dust at the bottom corners
 > A:
 [stick][iron][stick]
 [string][tripwire hook][string]
-[      ][stick][      ]
+[redstone dust][stick][redstone dust]
 
 > **Q (follow-up):** The grid is the plain vanilla crossbow recipe. Where does the redstone go? Bottom-left and bottom-right per the description?
 
-> A:
+> A:the bottom corners
 
 #### Abilities
 Load 10 times or under then fire as many times as loaded before
@@ -375,11 +375,11 @@ Load 10 times or under then fire as many times as loaded before
 
 > **Q (follow-up):** Holding right-click both loads and fires all. What decides which happens? (e.g., hold loads until 10 or release; then click fires one, sneak+hold fires all)
 
-> A:
+> A:right click loads them one by one then left-click shoots them one by one
 
 > **Q (follow-up):** Does each load use one arrow (10 loads = 10 arrows)? With Multishot, does each shot fire 3?
 
-> A:
+> A:yes
 
 #### Appearance 
 a regular crossbow but redstone on the bottom corners like in the crafting recipe 
@@ -395,14 +395,18 @@ Fangs do regular evoker fang damage
 
 > **Q (follow-up):** Melee damage number?
 
-> A:
+> A:4-5 hearts
 
 #### Tiers
 fire, with blaze rof instead of stick
 
 > **Q (follow-up):** Fire version: what does it do differently (e.g., sets targets on fire, fire fangs)? Recipe grid?
 
-> A:
+> A:it sets them on fire
+[      ][fang pieces][   ]
+[      ][fang pieces][   ]
+[      ][blaze rod][   ]
+```fire edition
 
 #### Attack Speed
 5/fast
@@ -440,7 +444,7 @@ Right click to summon fangs in the direction its pointing and if pointed down su
 
 > **Q (follow-up):** 500 fangs in a line and a ring of radius 50 are far beyond an evoker (~16) and will lag the server; long lines also reach into unloaded parts of the world. Acceptable cap for line length and ring radius?
 
-> A:
+> A:25 line legnth 15 in ring radius
 
 #### Appearance
 A katana that has gray going up from the dark handle with withering pieces of gray coming off
@@ -456,12 +460,15 @@ fire with blaze rod instead of stick
 > **Q (follow-up):** Fire version: what does it do differently? Recipe grid?
 
 > A:
+[      ][lightning bits][      ]
+[      ][lightning bits][      ]
+[      ][blaze rod][      ]
 
 #### Attack Speed
 
 > **Q (follow-up):** Blank. Value?
 
-> A:
+> A:it lines up a row of fire and strikes lightning
 
 #### Cooldown
 3 second cooldown
@@ -480,8 +487,7 @@ Nothing
 
 > **Q (follow-up):** "Nothing", but lightning starts fires. Suppress the fire?
 
-> A:
-
+> A:yes
 #### Obtaining
 Stick at the bottom 2 lightning rods on top
 
@@ -495,7 +501,7 @@ Stick at the bottom 2 lightning rods on top
 
 > **Q (follow-up):** Description says stick + 2 lightning rods; the grid says 2 lightning bits + lightning rod. Which is right?
 
-> A:
+> A:one lightning rod 2 lightning bits
 
 #### Abilities
 Every time it hits something lightning strikes, the lightning hits the opponent
@@ -517,8 +523,10 @@ wither and lava shot
 
 > **Q (follow-up):** "wither and lava shot": is there a combined bow that does both? What does it do, and what is its recipe?
 
-> A:
-
+> A:the recipe is instead a lava skull. lava wither skeletons spawn by lava lakes in the nether has the same chance to drop a regular wither skull from a regular wither skeletons
+[coal][][string]
+[coal][lava skull][string]
+[coal][][string]
 #### Attack Speed
 100
 #### Cooldown
@@ -532,7 +540,7 @@ fireballs
 
 > **Q (follow-up):** "fireballs" = fire charges?
 
-> A:
+> A:yes although there is no ammo just a cooldown that lasts 3 seconds
 
 #### Enchantments
 any
@@ -543,7 +551,7 @@ nothing
 
 > **Q (follow-up):** "Nothing", but arrows place lava and ghast fireballs explode. Does the lava stay forever or disappear (how long)? Do explosions break blocks?
 
-> A:
+> A:lava stays for 5 seconds the explosions do break blocks
 
 #### Obtaining
 Bow crafting recipe but with lava in the middle
@@ -577,11 +585,11 @@ Left-click to shoot a fire ball
 
 > **Q (follow-up):** Fireball with no cooldown = unlimited exploding fireballs. Intended, or add a cooldown or ammo (e.g., fire charge)?
 
-> A:
+> A:no ammo a 3 second cooldown 
 
 > **Q (follow-up):** Confirm controls: right-click (draw) = lava arrow; sneak + right-click = fireball; lore line on the bow shows this.
 
-> A:
+> A:confirmed yes
 
 #### Appearance
 
@@ -615,13 +623,13 @@ anything the player looks at
 
 > **Q (follow-up):** Does the 5x5 lightning hit other players, pets, the thrower?
 
-> A:
+> A:not the thrower and not pets
 
 #### World Effects
 
 > **Q (follow-up):** Blank. Lightning starts fires; allow or suppress?
 
-> A:
+> A:throwed lightning does not start fires
 
 #### Obtaining
 Axe recipe but lightning rods instead of sticks and lightning bits
@@ -633,7 +641,9 @@ Axe recipe but lightning rods instead of sticks and lightning bits
 > **Q (follow-up):** Grid still blank. Draw it.
 
 > A:
-
+[lightning bits][lightning bits][      ]
+[lightning bits][lightning rods][      ]
+[      ][lightning rods][      ]
 #### Abilities
 Throwable and when thrown summons a lot of lightning in a 5X5 radius for five seconds 
 Gives opponents Lightning Sizzle(which is like poison,wither,freeze ect)
@@ -656,11 +666,11 @@ Gives opponents Lightning Sizzle(which is like poison,wither,freeze ect)
 
 > **Q (follow-up):** Lightning Sizzle "stacks": does a new hit extend the 20 s, or add more damage per second (e.g., 2 hearts, then 3 hearts)?
 
-> A:
+> A:the Lightning Sizzle can stack like more damage like one heart then 2 then 3 can stack up to 4 hearts and then goes to 20 seconds every time the player gets hit
 
 > **Q (follow-up):** Cooldown 5 s starts on throw or on return?
 
-> A:
+> A:on thrown
 
 #### Appearance
 Like Thors hammer but an axe giving off lightning vibes
@@ -674,7 +684,7 @@ lava and itself wither
 
 > **Q (follow-up):** "lava and itself": same combined-bow question as the Lava Bow.
 
-> A:
+> A:yes and lava wither
 
 #### Attack Speed
 regular bow attack speed
@@ -700,7 +710,7 @@ wither
 
 > **Q (follow-up):** "wither": the wither effect on targets, or wither roses / block destruction?
 
-> A:
+> A:both
 
 #### Obtaining
 Wither bones as sticks and a wither skull in the middle
@@ -730,7 +740,7 @@ Left-click shoot wither skulls players can hold on the left-click allowing it to
 
 > **Q (follow-up):** Shift+left-click has the same problem as left-click: a vanilla client does not report it when aimed at air. Use sneak + right-click for skulls instead?
 
-> A:
+> A:yes
 
 #### Appearance 
 Bow with wither skull in front
@@ -745,7 +755,7 @@ all the other wood types
 
 > **Q (follow-up):** Per wood type: different stats, or only different look?
 
-> A:
+> A:only different look
 
 #### Attack Speed
 0.1
@@ -762,7 +772,7 @@ nausea
 
 > **Q (follow-up):** Nausea: given to whoever is hit? Duration?
 
-> A:
+> A:yes for 10 seconds
 
 #### Obtaining
 Players can get them when chopping trees
@@ -782,7 +792,7 @@ Used to craft greatswords and smash bros hammer
 
 > **Q (follow-up):** Drop is per log block broken? How many thick sticks does the 2-stick recipe make?
 
-> A:
+> A:one
 
 #### Abilities
 nothing
@@ -792,7 +802,7 @@ a thud
 
 > **Q (follow-up):** "a thud": a sound when it hits something?
 
-> A:
+> A:yes
 
 ### Fang pieces
 
@@ -803,7 +813,7 @@ royal ones which players can only find in a woodland mansion
 
 > **Q (follow-up):** Royal fang pieces: what makes them different from regular ones (e.g., damage, uses, katana variant)?
 
-> A:
+> A:3 more damage looks like the same fang pieces but has a crown near it
 
 #### Attack Speed
 900
@@ -827,7 +837,7 @@ Used to craft the Fang Katana
 
 > **Q (follow-up):** Evoker drop with Looting 1? "40% from a pillager outpost" = chance per chest, and how many?
 
-> A:
+> A:4 from outposts 2 with looting 1
 
 #### Abilities
 Can summon fangs 3 times
@@ -838,7 +848,7 @@ Can summon fangs 3 times
 
 > **Q (follow-up):** "One piece is three sets": 3 right-clicks, then the piece is used up? Line or ring, and how many fangs per set?
 
-> A:
+> A:10
 
 #### Appearance
 A mini fang
@@ -864,7 +874,7 @@ Lightning Sizzle
 
 > **Q (follow-up):** Lightning Sizzle on whoever the bit hits in melee, or on whoever its lightning strikes? Duration?
 
-> A:
+> A:whoever the lightning strkes for 30 seconds
 
 #### Obtaining
 Used to craft Thor’s axe
@@ -875,7 +885,7 @@ Used to craft Thor’s axe
 
 > **Q (follow-up):** Drop chance and count per lightning strike? Natural storm lightning only, or also lightning from the Flash sword / Thor's Axe? (If mod lightning drops bits, they are unlimited.)
 
-> A:
+> A:60% drop chance 2 per lightning strike
 
 #### Abilities
 Can summon lighting 3 times
@@ -886,7 +896,7 @@ Can summon lighting 3 times
 
 > **Q (follow-up):** 3 strikes, then the bit is used up? Max range?
 
-> A:
+> A:yes it is used up the range is 10 blocks
 
 #### Appearance 
 Lightning but broken up into three pieces
