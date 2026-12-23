@@ -35,6 +35,10 @@ Answer prompts inline after `A:`. Write `n/a` where a section doesn't apply.
 
 > A:
 
+> **Q (round 3):** Many answers say "hearts" (Greatsword smash 10, Hammer tiers 7-10, Crossbow 4, Katana 4-5, Thor's Axe 17, Lightning Sizzle 1/s) while this answer says points. 1 heart = 2 points, so it doubles. Go through each and mark hearts or points, or confirm every number is points.
+
+> A:
+
 Sections under each item:
 
 - **Damage**: melee/projectile/ability damage.
@@ -238,6 +242,10 @@ Smash the ground with every hit
 
 > A:it now has a cooldown of 5 seconds it deals 10 hearts
 
+> **Q (round 3):** Smash "10 hearts" = 20 points, which kills an unarmored player (20 health) in one hit across the 15x15. Intended, or 10 points?
+
+> A:
+
 #### Appearance 
 A wider version of a regular wooden sword
 And taller
@@ -251,6 +259,10 @@ ULTRA SMASH does 16 damage
 > **Q (follow-up):** 13 / 16 is for which tier? Damage for the other tiers?
 
 > A:wooden=7 hearts stone=8 hearts iron=9 hearts gold=9 hearts diamond=9 hearts netherite=10 hearts
+
+> **Q (round 3):** Tier damage 7-10 conflicts with the original 13 / 16. Are 7-10 the normal hit, with SMASH 13 and ULTRA SMASH 16 for every tier? Or something else?
+
+> A:
 
 #### Tiers
 Wood, stone, iron, gold, diamond, netherite.
@@ -290,6 +302,14 @@ nothing
 
 > A:it is 2 wooden sticks going straight up in middle any ore block across
 
+> **Q (round 3):** Latest answer says "2 wooden sticks"; earlier recipes use thick sticks. Which?
+
+> A:
+
+> **Q (round 3):** "Any ore block": raw ore (iron ore) or storage block (block of iron)? Which block makes which tier, and what do the wood and stone tiers use (e.g., logs, cobblestone)?
+
+> A:
+
 #### Abilities
 Right click to ULTRA SMASH
 Regular left click does a regular SMASH
@@ -319,6 +339,10 @@ The title is all uppercase
 > **Q (follow-up):** "How fast and the damage can stack": what does that mean in numbers? (e.g., faster arrow = more damage, or each hit on the same target adds damage)
 
 > A:each arrow does 4 hearts and the next one does double as many hearts. more arrows at a time = more damage
+
+> **Q (round 3):** Doubling: 4, 8, 16, 32 ... reaches 2048 by the 10th arrow. Cap (e.g., max 16)? Does it reset after each volley, or after a few seconds without hitting?
+
+> A:
 
 #### Tiers
 one, the O.G one
@@ -380,6 +404,10 @@ Load 10 times or under then fire as many times as loaded before
 > **Q (follow-up):** Does each load use one arrow (10 loads = 10 arrows)? With Multishot, does each shot fire 3?
 
 > A:yes
+
+> **Q (round 3):** Left-click to fire has the same vanilla-client problem as the bows. Fallback sneak + right-click to fire, like the bows?
+
+> A:
 
 #### Appearance 
 a regular crossbow but redstone on the bottom corners like in the crafting recipe 
@@ -446,6 +474,10 @@ Right click to summon fangs in the direction its pointing and if pointed down su
 
 > A:25 line legnth 15 in ring radius
 
+> **Q (round 3):** Ring radius 15: one outline (~90 fangs) or a filled circle (~700 fangs)?
+
+> A:
+
 #### Appearance
 A katana that has gray going up from the dark handle with withering pieces of gray coming off
 
@@ -464,11 +496,19 @@ fire with blaze rod instead of stick
 [      ][lightning bits][      ]
 [      ][blaze rod][      ]
 
+> **Q (round 3):** Fire version: is "row of fire + lightning" its ability? Lightning fire is suppressed for the normal version; does the fire version's row of fire stay, and for how long?
+
+> A:
+
 #### Attack Speed
 
 > **Q (follow-up):** Blank. Value?
 
 > A:it lines up a row of fire and strikes lightning
+
+> **Q (round 3):** The answer above ("lines up a row of fire and strikes lightning") looks like an ability, not a speed. Is that the fire version's ability? Attack speed value (see Reference Scales)?
+
+> A:
 
 #### Cooldown
 3 second cooldown
@@ -498,7 +538,6 @@ Stick at the bottom 2 lightning rods on top
 [      ][lightning bits][      ]
 [      ][lightning rod][      ]
 
-
 > **Q (follow-up):** Description says stick + 2 lightning rods; the grid says 2 lightning bits + lightning rod. Which is right?
 
 > A:one lightning rod 2 lightning bits
@@ -518,6 +557,11 @@ A stick with lightning coming out at a distance
 
 #### Damage
 regular bow damage but lava damage added
+
+> **Q (round 3):** "Lava damage added": how much, and for how long (e.g., sets target on fire 5 s)?
+
+> A:
+
 #### Tiers
 wither and lava shot
 
@@ -527,6 +571,11 @@ wither and lava shot
 [coal][][string]
 [coal][lava skull][string]
 [coal][][string]
+
+> **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
+
+> A:
+
 #### Attack Speed
 100
 #### Cooldown
@@ -602,6 +651,10 @@ A bow but a moving fire ball in the middle
 > **Q:** Melee damage?
 
 > A:17 hearts/points
+
+> **Q (round 3):** Damage when the thrown axe hits something (vanilla trident thrown = 8)?
+
+> A:
 
 #### Tiers
 itself
@@ -686,6 +739,10 @@ lava and itself wither
 
 > A:yes and lava wither
 
+> **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
+
+> A:
+
 #### Attack Speed
 regular bow attack speed
 #### Cooldown
@@ -745,6 +802,124 @@ Left-click shoot wither skulls players can hold on the left-click allowing it to
 #### Appearance 
 Bow with wither skull in front
 
+### Lava Wither Bow
+
+#### Damage
+
+> **Q (round 3):** Damage per arrow, and what effect (wither, fire, both)?
+
+> A:
+
+#### Tiers
+
+#### Attack Speed
+
+#### Cooldown
+
+> **Q (round 3):** Cooldowns for each ability?
+
+> A:
+
+#### Durability & Repair
+
+> **Q (round 3):** Durability (vanilla bow 384)? Repair material?
+
+> A:
+
+#### Enchantments
+
+#### Targets
+
+#### World Effects
+
+> **Q (round 3):** Lava placement, block-breaking skulls, fireball explosions: which carry over?
+
+> A:
+
+#### Obtaining
+From Lava shot bow answer:
+[coal][][string]
+[coal][lava skull][string]
+[coal][][string]
+
+> **Q (round 3):** This grid has coal down the left column; the Wither Bow uses a bow shape (coal top, left, bottom). Is the shape difference intended?
+
+> A:
+
+#### Abilities
+
+> **Q (round 3):** What does it do: both bows' abilities (lava arrows, withering arrows, fireballs, wither skulls)? Which control fires which?
+
+> A:
+
+#### Appearance
+
+> **Q (round 3):** Look?
+
+> A:
+
+### Lava Skull
+
+#### Obtaining
+Drops from Lava Wither Skeletons, same chance as a wither skull from a wither skeleton (vanilla 2.5%, +1% per Looting level).
+
+> **Q (round 3):** Only from player kills (like vanilla wither skulls)?
+
+> A:
+
+#### Uses
+Crafts the Lava Wither Bow.
+
+> **Q (round 3):** Placeable as a block like a wither skull? Wearable? Any other use?
+
+> A:
+
+#### Appearance
+
+> **Q (round 3):** Look (e.g., wither skull with lava cracks)?
+
+> A:
+
+### Lava Wither Skeleton
+
+#### Health
+
+> **Q (round 3):** Health (vanilla wither skeleton 20)?
+
+> A:
+
+#### Damage
+
+> **Q (round 3):** Melee damage and effect (vanilla wither skeleton: 8 + Wither I 10 s)? Sets targets on fire?
+
+> A:
+
+#### Behavior
+
+> **Q (round 3):** Same as a wither skeleton otherwise? Immune to fire and lava? Can it swim in lava?
+
+> A:
+
+#### Spawning
+Spawns by lava lakes in the Nether.
+
+> **Q (round 3):** How common (e.g., 1 in 10 wither skeletons, or its own spawn)? Nether fortresses too, or only near lava?
+
+> A:
+
+#### Drops
+Lava skull, same chance as a wither skull from a wither skeleton.
+
+> **Q (round 3):** Other drops (e.g., coal, bones, magma cream)?
+
+> A:
+
+#### Appearance
+
+> **Q (round 3):** Vanilla clients can only draw existing mob shapes. OK to look like a wither skeleton with a different texture and fire/lava particles?
+
+> A:
+
 ### Thick sticks
 
 #### Damage
@@ -789,10 +964,13 @@ Used to craft greatswords and smash bros hammer
 [      ][      ][   ]
 [      ][      ][   ]
 
-
 > **Q (follow-up):** Drop is per log block broken? How many thick sticks does the 2-stick recipe make?
 
 > A:one
+
+> **Q (round 3):** 60% / 90% chance is per log block broken?
+
+> A:
 
 #### Abilities
 nothing
@@ -814,6 +992,10 @@ royal ones which players can only find in a woodland mansion
 > **Q (follow-up):** Royal fang pieces: what makes them different from regular ones (e.g., damage, uses, katana variant)?
 
 > A:3 more damage looks like the same fang pieces but has a crown near it
+
+> **Q (round 3):** Royal fang pieces: chance per woodland mansion chest, and how many?
+
+> A:
 
 #### Attack Speed
 900
@@ -849,6 +1031,10 @@ Can summon fangs 3 times
 > **Q (follow-up):** "One piece is three sets": 3 right-clicks, then the piece is used up? Line or ring, and how many fangs per set?
 
 > A:10
+
+> **Q (round 3):** 10 fangs per set: in a line or a ring?
+
+> A:
 
 #### Appearance
 A mini fang
@@ -886,6 +1072,10 @@ Used to craft Thor’s axe
 > **Q (follow-up):** Drop chance and count per lightning strike? Natural storm lightning only, or also lightning from the Flash sword / Thor's Axe? (If mod lightning drops bits, they are unlimited.)
 
 > A:60% drop chance 2 per lightning strike
+
+> **Q (round 3):** Do strikes caused by the mod (Flash sword on every hit, Thor's Axe, lightning bits) also drop bits? If yes, bits are unlimited. Natural storm lightning only?
+
+> A:
 
 #### Abilities
 Can summon lighting 3 times
