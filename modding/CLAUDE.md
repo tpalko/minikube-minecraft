@@ -32,7 +32,7 @@ Decision: Fabric server + **Polymer** (registers a server item, maps it to a van
 
 ## Status (updated as we go)
 - Done: approach chosen (Fabric + Polymer, server-side only); versions confirmed.
-- In progress: mod spec. Second round of README answers in (2026-12-23); Reference Scales section added. Remaining: hearts vs points, attack speed values, area-attack friendly fire, durability numbers, hammer tier damage/recipe, crossbow doubling cap + left-click fire, katana ring outline vs filled, flash sword fire variant, lava wither skeleton (new mob) + combined bow behavior, mod lightning dropping bits.
+- In progress: mod spec. Round 3 answered (2026-12-23). Still open: global follow-ups (attack speed, area-attack targets, durability, hearts vs points), Lava Wither Bow conflicting answers (skulls vs fireball), lava wither skeleton health (10 vs 30 hearts) + spawn rate + drops, wood/stone hammer blocks, thick stick "invincible" answer, wither bone 70% drop use, Flash fire-variant fire spread, royal fang placement. Proposed: restructure to spec/<item>.md (Spec / Open / Resolved).
 - Next: Fabric 26.4.1 dev server with fabric-api + polymer; rename template package/modid; implement per spec.
 - Open questions / blockers:
   - Which vanilla base item.

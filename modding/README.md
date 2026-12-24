@@ -170,9 +170,9 @@ Anything beyond ~160 blocks from a player is frozen (not simulated). An area "15
 | Evoker totem of undying | 100% |
 | Evoker emeralds | 0-1 at 50%; Looting III 0-4 |
 
-## Items
+## Weapons
 
-### Wooden Greatsword
+### W1. Wooden Greatsword
 
 #### Damage
 10 damage
@@ -250,7 +250,7 @@ Smash the ground with every hit
 A wider version of a regular wooden sword
 And taller
 
-### Smash Bros Hammer
+### W2. Smash Bros Hammer
 
 #### Damage
 13 damage
@@ -326,7 +326,7 @@ The title is all uppercase
 
 > A:yes
 
-### Rapid Fire CROSSBOW
+### W3. Rapid Fire CROSSBOW
 (crossbows are underrated)
 
 #### Damage
@@ -412,7 +412,7 @@ Load 10 times or under then fire as many times as loaded before
 #### Appearance 
 a regular crossbow but redstone on the bottom corners like in the crafting recipe 
 
-### Fang katana
+### W4. Fang katana
 
 #### Damage
 Fangs do regular evoker fang damage
@@ -430,11 +430,10 @@ fire, with blaze rof instead of stick
 
 > **Q (follow-up):** Fire version: what does it do differently (e.g., sets targets on fire, fire fangs)? Recipe grid?
 
-> A:it sets them on fire
+> A:it sets them on fire. recipe:
 [      ][fang pieces][   ]
 [      ][fang pieces][   ]
 [      ][blaze rod][   ]
-```fire edition
 
 #### Attack Speed
 5/fast
@@ -481,7 +480,7 @@ Right click to summon fangs in the direction its pointing and if pointed down su
 #### Appearance
 A katana that has gray going up from the dark handle with withering pieces of gray coming off
 
-### Flash flash Bang bang sword
+### W5. Flash flash Bang bang sword
 
 #### Damage
 12 damage
@@ -553,7 +552,7 @@ Right-click to strike lightning wherever the player looks
 #### Appearance
 A stick with lightning coming out at a distance
 
-### Lava shot bow
+### W6. Lava shot bow
 
 #### Damage
 regular bow damage but lava damage added
@@ -644,7 +643,7 @@ Left-click to shoot a fire ball
 
 A bow but a moving fire ball in the middle
 
-### Thor’s Axe
+### W7. Thor’s Axe
 
 #### Damage
 
@@ -728,7 +727,7 @@ Gives opponents Lightning Sizzle(which is like poison,wither,freeze ect)
 #### Appearance
 Like Thors hammer but an axe giving off lightning vibes
 
-### Wither Bow
+### W8. Wither Bow
 
 #### Damage
 regular bow damage that do wither damage
@@ -802,9 +801,11 @@ Left-click shoot wither skulls players can hold on the left-click allowing it to
 #### Appearance 
 Bow with wither skull in front
 
-### Lava Wither Bow
+### W9. Lava Wither Bow
 
 #### Damage
+
+
 
 > **Q (round 3):** Damage per arrow, and what effect (wither, fire, both)?
 
@@ -860,7 +861,13 @@ string[][][wither bone]
 
 > A:a bow with a skull with
 
-### Lava Skull
+
+
+
+
+## Items 
+
+### I1. Lava Skull
 
 #### Obtaining
 Drops from Lava Wither Skeletons, same chance as a wither skull from a wither skeleton (vanilla 2.5%, +1% per Looting level).
@@ -882,47 +889,7 @@ Crafts the Lava Wither Bow.
 
 > A:wither skull with lava pouring down the sides but not all the way covered
 
-### Lava Wither Skeleton
-
-#### Health
-
-> **Q (round 3):** Health (vanilla wither skeleton 20)?
-
-> A:10 hearts
-
-#### Damage
-
-> **Q (round 3):** Melee damage and effect (vanilla wither skeleton: 8 + Wither I 10 s)? Sets targets on fire?
-
-> A:yes and sets them on fire
-
-#### Behavior
-
-> **Q (round 3):** Same as a wither skeleton otherwise? Immune to fire and lava? Can it swim in lava?
-
-> A:yes
-
-#### Spawning
-Spawns by lava lakes in the Nether.
-
-> **Q (round 3):** How common (e.g., 1 in 10 wither skeletons, or its own spawn)? Nether fortresses too, or only near lava?
-
-> A:only near lava only in the nether
-
-#### Drops
-Lava skull, same chance as a wither skull from a wither skeleton.
-
-> **Q (round 3):** Other drops (e.g., coal, bones, magma cream)?
-
-> A:yes
-
-#### Appearance
-
-> **Q (round 3):** Vanilla clients can only draw existing mob shapes. OK to look like a wither skeleton with a different texture and fire/lava particles?
-
-> A:yes with lava pouring down the sides but not fully covering the head with half black half lava spreaded around the body with a drippy look
-
-### Thick sticks
+### I2: Thick sticks
 
 #### Damage
 Can do 3 damage when by itself
@@ -984,64 +951,72 @@ a thud
 
 > A:yes
 
-### Fang pieces
+### I3: Fang / Royal Fang pieces
 
 #### Damage
-6 hearts/points
+
+regular:    6 points
+royal:      9 points
+
 #### Tiers
-royal ones which players can only find in a woodland mansion
+
+Fang
+Royal Fang
 
 > **Q (follow-up):** Royal fang pieces: what makes them different from regular ones (e.g., damage, uses, katana variant)?
 
-> A:3 more damage looks like the same fang pieces but has a crown near it
+> A: we will describe the differences in each category
 
 > **Q (round 3):** Royal fang pieces: chance per woodland mansion chest, and how many?
 
-> A:100 every woodland mansion spread outaround the woodland mansion
+> A: will describe under obtaining
 
 #### Attack Speed
+
 900
+
 #### Cooldown
-nothing
+
+1 second
+
 #### Durability & Repair
+
 nothing
+
 #### Enchantments
+
 any
+
 #### Targets
+
 any thing the player is looking at
+
 #### World Effects
+
 nothing
+
 #### Obtaining
-Can be found in pillager outposts and from Evokers
-Used to craft the Fang Katana
 
-> **Q:** Evoker drop rate? Outpost chest chance?
-
-> A:Evoker drop rate is at least one every Evoker and 4 with looting 2 6 with looting 3 and 40% chance from a pillager outpost
-
-> **Q (follow-up):** Evoker drop with Looting 1? "40% from a pillager outpost" = chance per chest, and how many?
-
-> A:4 from outposts 2 with looting 1
+as an Evoker drop: no looting = 70%, looting 1 = 80%, looting 2 = 90%, looting 3 = 100%
+as finding in the world, 40% chance from a pillager outpost
+as finding in a woodland mansion, 0-3 pieces (chance evenly distributed) per chest
+fang pieces cannot be crafted 
 
 #### Abilities
-Can summon fangs 3 times
 
-> **Q:** How (right-click)? Used up after 3?
-
-> A:right-click any wherever the player is looking and one piece is three sets 
-
-> **Q (follow-up):** "One piece is three sets": 3 right-clicks, then the piece is used up? Line or ring, and how many fangs per set?
-
-> A:10
-
-> **Q (round 3):** 10 fangs per set: in a line or a ring?
-
-> A:if facing somewhere out of reach it is a line if the player is looking at somewhere where they can reach then it is a ring
+When right-clicking, fangs come up from the ground. 
+If the player is looking beyond their reach, it creates a line of 10 fangs side to side.
+If the player is looking within their reach, it creates two concentric rings around the player.
+This can be done three times per piece.
+After this is used up and removed from inventory.
 
 #### Appearance
+
 A mini fang
 
-### Lighting bits
+---
+
+### I4: Lighting bits
 
 #### Damage
 3-4
@@ -1092,3 +1067,45 @@ Can summon lighting 3 times
 
 #### Appearance 
 Lightning but broken up into three pieces
+
+## Mobs
+
+### M1: Lava Wither Skeleton
+
+#### Health
+
+> **Q (round 3):** Health (vanilla wither skeleton 20)?
+
+> A:10 hearts
+
+#### Damage
+
+> **Q (round 3):** Melee damage and effect (vanilla wither skeleton: 8 + Wither I 10 s)? Sets targets on fire?
+
+> A:yes and sets them on fire
+
+#### Behavior
+
+> **Q (round 3):** Same as a wither skeleton otherwise? Immune to fire and lava? Can it swim in lava?
+
+> A:yes
+
+#### Spawning
+Spawns by lava lakes in the Nether.
+
+> **Q (round 3):** How common (e.g., 1 in 10 wither skeletons, or its own spawn)? Nether fortresses too, or only near lava?
+
+> A:only near lava only in the nether
+
+#### Drops
+Lava skull, same chance as a wither skull from a wither skeleton.
+
+> **Q (round 3):** Other drops (e.g., coal, bones, magma cream)?
+
+> A:yes
+
+#### Appearance
+
+> **Q (round 3):** Vanilla clients can only draw existing mob shapes. OK to look like a wither skeleton with a different texture and fire/lava particles?
+
+> A:yes with lava pouring down the sides but not fully covering the head with half black half lava spreaded around the body with a drippy look
