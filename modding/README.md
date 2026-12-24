@@ -244,7 +244,7 @@ Smash the ground with every hit
 
 > **Q (round 3):** Smash "10 hearts" = 20 points, which kills an unarmored player (20 health) in one hit across the 15x15. Intended, or 10 points?
 
-> A:
+> A:15 points for a crit 10 points regular
 
 #### Appearance 
 A wider version of a regular wooden sword
@@ -262,7 +262,7 @@ ULTRA SMASH does 16 damage
 
 > **Q (round 3):** Tier damage 7-10 conflicts with the original 13 / 16. Are 7-10 the normal hit, with SMASH 13 and ULTRA SMASH 16 for every tier? Or something else?
 
-> A:
+> A:regular SMASH wooden 7 points stone 8 points copper 9 points gold 9 points iron 9 points diamond 10 points netherite 11 points same thing with ULTRA SMASH just 7 more points for every tier with ULTRA SMASH
 
 #### Tiers
 Wood, stone, iron, gold, diamond, netherite.
@@ -304,11 +304,11 @@ nothing
 
 > **Q (round 3):** Latest answer says "2 wooden sticks"; earlier recipes use thick sticks. Which?
 
-> A:
+> A:thick sticks
 
 > **Q (round 3):** "Any ore block": raw ore (iron ore) or storage block (block of iron)? Which block makes which tier, and what do the wood and stone tiers use (e.g., logs, cobblestone)?
 
-> A:
+> A:thick sticks for every tier but block of ore NO RAW ORE BLOCK NONE
 
 #### Abilities
 Right click to ULTRA SMASH
@@ -342,7 +342,7 @@ The title is all uppercase
 
 > **Q (round 3):** Doubling: 4, 8, 16, 32 ... reaches 2048 by the 10th arrow. Cap (e.g., max 16)? Does it reset after each volley, or after a few seconds without hitting?
 
-> A:
+> A:max is 18 points then resets
 
 #### Tiers
 one, the O.G one
@@ -407,7 +407,7 @@ Load 10 times or under then fire as many times as loaded before
 
 > **Q (round 3):** Left-click to fire has the same vanilla-client problem as the bows. Fallback sneak + right-click to fire, like the bows?
 
-> A:
+> A:sneak left click if not then sneak right click
 
 #### Appearance 
 a regular crossbow but redstone on the bottom corners like in the crafting recipe 
@@ -476,7 +476,7 @@ Right click to summon fangs in the direction its pointing and if pointed down su
 
 > **Q (round 3):** Ring radius 15: one outline (~90 fangs) or a filled circle (~700 fangs)?
 
-> A:
+> A:ring radius is now 5
 
 #### Appearance
 A katana that has gray going up from the dark handle with withering pieces of gray coming off
@@ -498,7 +498,7 @@ fire with blaze rod instead of stick
 
 > **Q (round 3):** Fire version: is "row of fire + lightning" its ability? Lightning fire is suppressed for the normal version; does the fire version's row of fire stay, and for how long?
 
-> A:
+> A:it lays out fire infront of the player and lightning follows the fire stays there for as long as it can or it is put out when a player left-click or rain
 
 #### Attack Speed
 
@@ -508,7 +508,7 @@ fire with blaze rod instead of stick
 
 > **Q (round 3):** The answer above ("lines up a row of fire and strikes lightning") looks like an ability, not a speed. Is that the fire version's ability? Attack speed value (see Reference Scales)?
 
-> A:
+> A:yes
 
 #### Cooldown
 3 second cooldown
@@ -560,7 +560,7 @@ regular bow damage but lava damage added
 
 > **Q (round 3):** "Lava damage added": how much, and for how long (e.g., sets target on fire 5 s)?
 
-> A:
+> A:it just does normal lava damage
 
 #### Tiers
 wither and lava shot
@@ -574,7 +574,7 @@ wither and lava shot
 
 > **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
 
-> A:
+> A:it can still shoot wither skulls with the same cool down but also shoots arrows that spawn lava and do wither damage for 10 seconds
 
 #### Attack Speed
 100
@@ -654,7 +654,7 @@ A bow but a moving fire ball in the middle
 
 > **Q (round 3):** Damage when the thrown axe hits something (vanilla trident thrown = 8)?
 
-> A:
+> A:yeah
 
 #### Tiers
 itself
@@ -741,7 +741,7 @@ lava and itself wither
 
 > **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
 
-> A:
+> A:shoots lava arrows that still summon lava but also do wither damage for 10 seconds shoots a ghast fireball that gives anything touched by explosion wither for 20 seconds with cool down of 5 seconds
 
 #### Attack Speed
 regular bow attack speed
@@ -808,7 +808,7 @@ Bow with wither skull in front
 
 > **Q (round 3):** Damage per arrow, and what effect (wither, fire, both)?
 
-> A:
+> A:both the player is on fire while wither damage
 
 #### Tiers
 
@@ -818,13 +818,13 @@ Bow with wither skull in front
 
 > **Q (round 3):** Cooldowns for each ability?
 
-> A:
+> A:yes except the arrows the arrows have no cooldown
 
 #### Durability & Repair
 
 > **Q (round 3):** Durability (vanilla bow 384)? Repair material?
 
-> A:
+> A:384 duribility itself and lava wither skulls that come from lava wither skeletons which spawn near lava pools and set you on fire and give you wither have 30 hearts have the same chance to drop a wither skull from a wither skeleton as a wither lava wither skeleton
 
 #### Enchantments
 
@@ -834,7 +834,7 @@ Bow with wither skull in front
 
 > **Q (round 3):** Lava placement, block-breaking skulls, fireball explosions: which carry over?
 
-> A:
+> A:yes
 
 #### Obtaining
 From Lava shot bow answer:
@@ -844,19 +844,21 @@ From Lava shot bow answer:
 
 > **Q (round 3):** This grid has coal down the left column; the Wither Bow uses a bow shape (coal top, left, bottom). Is the shape difference intended?
 
-> A:
-
+> A:i meant and theres a 70% chance for a wither bone to drop from a wither skeleton
+[string][][wither bone]
+[string][lava skull][wither bone]
+string[][][wither bone]
 #### Abilities
 
 > **Q (round 3):** What does it do: both bows' abilities (lava arrows, withering arrows, fireballs, wither skulls)? Which control fires which?
 
-> A:
+> A:regular right-click and hold shoots arrows that summon lava and give wither for 10 seconds to whoever the arrow hits and sneak+right click to fire an exploding fire ball that gives wither to anybody who gets explodedand summons fire around the explosion
 
 #### Appearance
 
 > **Q (round 3):** Look?
 
-> A:
+> A:a bow with a skull with
 
 ### Lava Skull
 
@@ -865,20 +867,20 @@ Drops from Lava Wither Skeletons, same chance as a wither skull from a wither sk
 
 > **Q (round 3):** Only from player kills (like vanilla wither skulls)?
 
-> A:
+> A:yes
 
 #### Uses
 Crafts the Lava Wither Bow.
 
 > **Q (round 3):** Placeable as a block like a wither skull? Wearable? Any other use?
 
-> A:
+> A:no
 
 #### Appearance
 
 > **Q (round 3):** Look (e.g., wither skull with lava cracks)?
 
-> A:
+> A:wither skull with lava pouring down the sides but not all the way covered
 
 ### Lava Wither Skeleton
 
@@ -886,39 +888,39 @@ Crafts the Lava Wither Bow.
 
 > **Q (round 3):** Health (vanilla wither skeleton 20)?
 
-> A:
+> A:10 hearts
 
 #### Damage
 
 > **Q (round 3):** Melee damage and effect (vanilla wither skeleton: 8 + Wither I 10 s)? Sets targets on fire?
 
-> A:
+> A:yes and sets them on fire
 
 #### Behavior
 
 > **Q (round 3):** Same as a wither skeleton otherwise? Immune to fire and lava? Can it swim in lava?
 
-> A:
+> A:yes
 
 #### Spawning
 Spawns by lava lakes in the Nether.
 
 > **Q (round 3):** How common (e.g., 1 in 10 wither skeletons, or its own spawn)? Nether fortresses too, or only near lava?
 
-> A:
+> A:only near lava only in the nether
 
 #### Drops
 Lava skull, same chance as a wither skull from a wither skeleton.
 
 > **Q (round 3):** Other drops (e.g., coal, bones, magma cream)?
 
-> A:
+> A:yes
 
 #### Appearance
 
 > **Q (round 3):** Vanilla clients can only draw existing mob shapes. OK to look like a wither skeleton with a different texture and fire/lava particles?
 
-> A:
+> A:yes with lava pouring down the sides but not fully covering the head with half black half lava spreaded around the body with a drippy look
 
 ### Thick sticks
 
@@ -970,7 +972,7 @@ Used to craft greatswords and smash bros hammer
 
 > **Q (round 3):** 60% / 90% chance is per log block broken?
 
-> A:
+> A:the log is  INVINCIBLE except for a cactus and lava and smelting
 
 #### Abilities
 nothing
@@ -995,7 +997,7 @@ royal ones which players can only find in a woodland mansion
 
 > **Q (round 3):** Royal fang pieces: chance per woodland mansion chest, and how many?
 
-> A:
+> A:100 every woodland mansion spread outaround the woodland mansion
 
 #### Attack Speed
 900
@@ -1034,7 +1036,7 @@ Can summon fangs 3 times
 
 > **Q (round 3):** 10 fangs per set: in a line or a ring?
 
-> A:
+> A:if facing somewhere out of reach it is a line if the player is looking at somewhere where they can reach then it is a ring
 
 #### Appearance
 A mini fang
@@ -1075,7 +1077,7 @@ Used to craft Thor’s axe
 
 > **Q (round 3):** Do strikes caused by the mod (Flash sword on every hit, Thor's Axe, lightning bits) also drop bits? If yes, bits are unlimited. Natural storm lightning only?
 
-> A:
+> A:only natural
 
 #### Abilities
 Can summon lighting 3 times
