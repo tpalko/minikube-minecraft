@@ -555,24 +555,22 @@ A stick with lightning coming out at a distance
 ### W6. Lava shot bow
 
 #### Damage
-regular bow damage but lava damage added
 
-> **Q (round 3):** "Lava damage added": how much, and for how long (e.g., sets target on fire 5 s)?
+* Wither Bow: regular bow damage plus wither damage
+* Lava Shot Bow: regular bow damage plus lava damage
+* Lava Wither Bow: regular bow damage plus wither and fire 
 
-> A:it just does normal lava damage
+For fire damage, same damage as regular lava contact
 
 #### Tiers
-wither and lava shot
 
-> **Q (follow-up):** "wither and lava shot": is there a combined bow that does both? What does it do, and what is its recipe?
-
-> A:the recipe is instead a lava skull. lava wither skeletons spawn by lava lakes in the nether has the same chance to drop a regular wither skull from a regular wither skeletons
-
-
+* Wither Bow
+* Lava Shot Bow
+* Lava Wither Bow
 
 > **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
 
-> A:it can still shoot wither skulls with the same cool down but also shoots arrows that spawn lava and do wither damage for 10 seconds
+> A:it can still shoot ghast fireballs but sets them on fire with wither for 10 seconds with the same cool down but also shoots arrows that spawn lava and do wither damage for 10 seconds
 
 #### Attack Speed
 100
@@ -602,7 +600,19 @@ nothing
 
 #### Obtaining
 
-Bow crafting recipe but with lava in the middle:
+* Wither Bow
+
+[      ]    [coal]          [string]
+[coal]      [wither skull]  [string]
+[      ]    [coal]          [string]
+
+* Lava Wither Bow
+
+[string]    [wither bone]   []     
+[string]    [lava skull]    [wither bone]
+[string]    [wither bone]   []
+
+* Lava Shot Bow
 
 [       ]       [stick]         [string]
 [stick  ]       [lava bucket]   [string]
@@ -642,6 +652,132 @@ Left-click to shoot a fire ball
 #### Appearance
 
 A bow but a moving fire ball in the middle
+
+### W8. Wither Bow
+
+#### Damage
+
+#### Tiers
+lava and itself wither
+
+> **Q (follow-up):** "lava and itself": same combined-bow question as the Lava Bow.
+
+> A:yes and lava wither
+
+> **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
+
+> A:shoots lava arrows that still summon lava but also do wither damage for 10 seconds shoots a ghast fireball that gives anything touched by explosion wither for 20 seconds with cool down of 5 seconds
+
+#### Attack Speed
+regular bow attack speed
+#### Cooldown
+Can still shoot arrows while in cooldown
+
+> **Q:** Which cooldown, how long? Skulls don't have one listed.
+
+> A:skulls have 3 second cool down
+
+#### Durability & Repair
+a wither bow or skulls
+#### Enchantments
+any
+#### Targets
+anything the bow is looking at
+#### World Effects
+wither
+
+> **Q:** Skulls break blocks?
+
+> A:yes
+
+> **Q (follow-up):** "wither": the wither effect on targets, or wither roses / block destruction?
+
+> A:both wither roses and destruction
+
+#### Obtaining
+Wither bones as sticks and a wither skull in the middle
+
+> **Q:** "Wither bones": new item, or the regular bone wither skeletons drop? Draw the grid.
+
+> A:instead of wither bones use coal
+
+
+#### Abilities
+Right-click can shoot withering arrows
+Left-click shoot wither skulls players can hold on the left-click allowing it to show as many as they wish which is rapid-firing
+
+> **Q:** Withering arrows: wither level and duration?
+
+> A:wither 2 and it lasts 20 seconds
+
+> **Q:** Skull ammo: what is used up per skull?
+
+> A:nothing
+
+> **Q:** Holding left-click may not be detectable from a vanilla client. Fallback control?
+
+> A:no the player now cannot hold on the wither skulls and it has a cooldown and the fall back control will be shift-left-click
+
+> **Q (follow-up):** Shift+left-click has the same problem as left-click: a vanilla client does not report it when aimed at air. Use sneak + right-click for skulls instead?
+
+> A:yes
+
+#### Appearance 
+Bow with wither skull in front
+
+### W9. Lava Wither Bow
+
+#### Damage
+
+
+
+
+#### Tiers
+
+#### Attack Speed
+
+#### Cooldown
+
+> **Q (round 3):** Cooldowns for each ability?
+
+> A:yes except the arrows the arrows have no cooldown
+
+#### Durability & Repair
+
+> **Q (round 3):** Durability (vanilla bow 384)? Repair material?
+
+> A:384 duribility itself and lava wither skulls that come from lava wither skeletons which spawn near lava pools and set you on fire and give you wither have 30 hearts have the same chance to drop a wither skull from a wither skeleton as a wither lava wither skeleton
+
+#### Enchantments
+
+#### Targets
+
+#### World Effects
+
+> **Q (round 3):** Lava placement, block-breaking skulls, fireball explosions: which carry over?
+
+> A:yes
+
+#### Obtaining
+
+
+> **Q (round 3):** This grid has coal down the left column; the Wither Bow uses a bow shape (coal top, left, bottom). Is the shape difference intended?
+
+> A:i meant and theres a 70% chance for a wither bone to drop from a wither skeleton
+
+
+
+#### Abilities
+
+> **Q (round 3):** What does it do: both bows' abilities (lava arrows, withering arrows, fireballs, wither skulls)? Which control fires which?
+
+> A:regular right-click and hold shoots arrows that summon lava and give wither for 10 seconds to whoever the arrow hits and sneak+right click to fire an exploding fire ball that gives wither to anybody who gets explodedand summons fire around the explosion
+
+#### Appearance
+
+(note for designer): a bow with a skull with dripping lava on top
+
+
 
 ### W7. Thor’s Axe
 
@@ -726,139 +862,6 @@ Gives opponents Lightning Sizzle(which is like poison,wither,freeze ect)
 
 #### Appearance
 Like Thors hammer but an axe giving off lightning vibes
-
-### W8. Wither Bow
-
-#### Damage
-regular bow damage that do wither damage
-#### Tiers
-lava and itself wither
-
-> **Q (follow-up):** "lava and itself": same combined-bow question as the Lava Bow.
-
-> A:yes and lava wither
-
-> **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
-
-> A:shoots lava arrows that still summon lava but also do wither damage for 10 seconds shoots a ghast fireball that gives anything touched by explosion wither for 20 seconds with cool down of 5 seconds
-
-#### Attack Speed
-regular bow attack speed
-#### Cooldown
-Can still shoot arrows while in cooldown
-
-> **Q:** Which cooldown, how long? Skulls don't have one listed.
-
-> A:skulls have 3 second cool down
-
-#### Durability & Repair
-a wither bow or skulls
-#### Enchantments
-any
-#### Targets
-anything the bow is looking at
-#### World Effects
-wither
-
-> **Q:** Skulls break blocks?
-
-> A:yes
-
-> **Q (follow-up):** "wither": the wither effect on targets, or wither roses / block destruction?
-
-> A:both wither roses and destruction
-
-#### Obtaining
-Wither bones as sticks and a wither skull in the middle
-
-> **Q:** "Wither bones": new item, or the regular bone wither skeletons drop? Draw the grid.
-
-> A:instead of wither bones use coal
-[      ][coal][string]
-[coal][wither skull][string]
-[      ][coal][string]
-
-#### Abilities
-Right-click can shoot withering arrows
-Left-click shoot wither skulls players can hold on the left-click allowing it to show as many as they wish which is rapid-firing
-
-> **Q:** Withering arrows: wither level and duration?
-
-> A:wither 2 and it lasts 20 seconds
-
-> **Q:** Skull ammo: what is used up per skull?
-
-> A:nothing
-
-> **Q:** Holding left-click may not be detectable from a vanilla client. Fallback control?
-
-> A:no the player now cannot hold on the wither skulls and it has a cooldown and the fall back control will be shift-left-click
-
-> **Q (follow-up):** Shift+left-click has the same problem as left-click: a vanilla client does not report it when aimed at air. Use sneak + right-click for skulls instead?
-
-> A:yes
-
-#### Appearance 
-Bow with wither skull in front
-
-### W9. Lava Wither Bow
-
-#### Damage
-
-
-
-> **Q (round 3):** Damage per arrow, and what effect (wither, fire, both)?
-
-> A:both the player is on fire while wither damage
-
-#### Tiers
-
-#### Attack Speed
-
-#### Cooldown
-
-> **Q (round 3):** Cooldowns for each ability?
-
-> A:yes except the arrows the arrows have no cooldown
-
-#### Durability & Repair
-
-> **Q (round 3):** Durability (vanilla bow 384)? Repair material?
-
-> A:384 duribility itself and lava wither skulls that come from lava wither skeletons which spawn near lava pools and set you on fire and give you wither have 30 hearts have the same chance to drop a wither skull from a wither skeleton as a wither lava wither skeleton
-
-#### Enchantments
-
-#### Targets
-
-#### World Effects
-
-> **Q (round 3):** Lava placement, block-breaking skulls, fireball explosions: which carry over?
-
-> A:yes
-
-#### Obtaining
-
-
-> **Q (round 3):** This grid has coal down the left column; the Wither Bow uses a bow shape (coal top, left, bottom). Is the shape difference intended?
-
-> A:i meant and theres a 70% chance for a wither bone to drop from a wither skeleton
-
-lava wither bow
-
-[string]    [wither bone]   []     
-[string]    [lava skull]    [wither bone]
-[string]    [wither bone]   []
-
-#### Abilities
-
-> **Q (round 3):** What does it do: both bows' abilities (lava arrows, withering arrows, fireballs, wither skulls)? Which control fires which?
-
-> A:regular right-click and hold shoots arrows that summon lava and give wither for 10 seconds to whoever the arrow hits and sneak+right click to fire an exploding fire ball that gives wither to anybody who gets explodedand summons fire around the explosion
-
-#### Appearance
-
-(note for designer): a bow with a skull with dripping lava on top
 
 
 
