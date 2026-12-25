@@ -567,9 +567,8 @@ wither and lava shot
 > **Q (follow-up):** "wither and lava shot": is there a combined bow that does both? What does it do, and what is its recipe?
 
 > A:the recipe is instead a lava skull. lava wither skeletons spawn by lava lakes in the nether has the same chance to drop a regular wither skull from a regular wither skeletons
-[coal][][string]
-[coal][lava skull][string]
-[coal][][string]
+
+
 
 > **Q (round 3):** Combined bow moved to its own section: see Lava Wither Bow.
 
@@ -602,16 +601,17 @@ nothing
 > A:lava stays for 5 seconds the explosions do break blocks
 
 #### Obtaining
-Bow crafting recipe but with lava in the middle
 
-> **Q:** Lava bucket returns an empty bucket? Draw the grid.
+Bow crafting recipe but with lava in the middle:
 
-> A:yes it returns an empty bucket
-[      ][stick][string]
-[stick][lava bucket][string]
-[      ][stick][string]
+[       ]       [stick]         [string]
+[stick  ]       [lava bucket]   [string]
+[       ]       [stick]         [string]
+
+This returns an empty bucket. 
 
 #### Abilities
+
 Shoot the bow to shoot moving lava 
 Left-click to shoot a fire ball
 
@@ -766,7 +766,7 @@ wither
 
 > **Q (follow-up):** "wither": the wither effect on targets, or wither roses / block destruction?
 
-> A:both
+> A:both wither roses and destruction
 
 #### Obtaining
 Wither bones as sticks and a wither skull in the middle
@@ -838,17 +838,18 @@ Bow with wither skull in front
 > A:yes
 
 #### Obtaining
-From Lava shot bow answer:
-[coal][][string]
-[coal][lava skull][string]
-[coal][][string]
+
 
 > **Q (round 3):** This grid has coal down the left column; the Wither Bow uses a bow shape (coal top, left, bottom). Is the shape difference intended?
 
 > A:i meant and theres a 70% chance for a wither bone to drop from a wither skeleton
-[string][][wither bone]
-[string][lava skull][wither bone]
-string[][][wither bone]
+
+lava wither bow
+
+[string]    [wither bone]   []     
+[string]    [lava skull]    [wither bone]
+[string]    [wither bone]   []
+
 #### Abilities
 
 > **Q (round 3):** What does it do: both bows' abilities (lava arrows, withering arrows, fireballs, wither skulls)? Which control fires which?
@@ -857,9 +858,7 @@ string[][][wither bone]
 
 #### Appearance
 
-> **Q (round 3):** Look?
-
-> A:a bow with a skull with
+(note for designer): a bow with a skull with dripping lava on top
 
 
 
