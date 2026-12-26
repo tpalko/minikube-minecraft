@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" CS",
+		"CKS",
+		" CS"
+	],
+	"key": {
+		"C": "minecraft:coal",
+		"K": "minecraft:wither_skeleton_skull",
+		"S": "minecraft:string"
+	},
+	"result": {
+		"id": "grahamsmods:wither_bow"
+	}
+}

@@ -4,7 +4,7 @@ Fabric mods for the family Minecraft servers (k3s, namespace `minecraft`).
 
 ## Layout
 - `fabric-example-mod/`: earlier work (smb2 companion entity, MC 1.20.1). Reference only; not clean or shippable.
-- `wooden-greatsword/`: new project. Fresh Fabric template, still `com.example`/`modid` placeholders.
+- `wooden-greatsword/`: the mod. Mod ID `grahamsmods`, package `com.palkolabs.minecraft.mods.grahamsmods` (room for other mods under `com.palkolabs.minecraft.mods.*`). Build needs `JAVA_HOME=/opt/openjdk-bin-25` (system default is 21).
   - `minecraft_version=26.4.1`, `loader_version=0.20.1`, `loom_version=1.20-SNAPSHOT`, `fabric_api_version=0.170.0+26.4.1`.
 - `gribshark.bbmodel`, `gribshark.java`: Blockbench model + export.
 
@@ -33,9 +33,10 @@ Decision: Fabric server + **Polymer** (registers a server item, maps it to a van
 ## Status (updated as we go)
 - Done: approach chosen (Fabric + Polymer, server-side only); versions confirmed.
 - In progress: mod spec. Round 3 answered (2026-12-23). Still open: global follow-ups (attack speed, area-attack targets, durability, hearts vs points), Lava Wither Bow conflicting answers (skulls vs fireball), lava wither skeleton health (10 vs 30 hearts) + spawn rate + drops, wood/stone hammer blocks, thick stick "invincible" answer, wither bone 70% drop use, Flash fire-variant fire spread, royal fang placement. Proposed: restructure to spec/<item>.md (Spec / Open / Resolved).
-- Next: Fabric 26.4.1 dev server with fabric-api + polymer; rename template package/modid; implement per spec.
+- Done (2026-12-25): W08 Wither Bow tier 1 coded per `spec/w08.md`; `./gradlew build` OK; dev server boots with no errors. Not yet tested in-game.
+- Next: in-game test. `cd wooden-greatsword && JAVA_HOME=/opt/openjdk-bin-25 ./gradlew runServer` (port 25599, flat world, `run/` gitignored), vanilla 26.4.1 client → `localhost:25599`, console `op <name>`, `/give @s grahamsmods:wither_bow`.
 - Open questions / blockers:
   - Which vanilla base item.
   - Which behaviors need code vs components.
   - Polymer autohost through the k3s service.
-- Last updated: 2026-12-23
+- Last updated: 2026-12-25

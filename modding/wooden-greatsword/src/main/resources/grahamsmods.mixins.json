@@ -1,14 +1,11 @@
 {
 	"required": true,
-	"package": "com.example.mixin",
+	"package": "com.palkolabs.minecraft.mods.grahamsmods.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"AbstractArrowMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
 	}
 }
